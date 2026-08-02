@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Middle-Age Health Action - Mentor Review Prototype</title>
+  <style>
+    :root {
+      --ink: #24350e;
+      --muted: #64704f;
+      --lime: #c9f04b;
+      --lime-soft: #edf5d7;
+      --coral: #ff734d;
+      --cream: #fffef8;
+      --line: #cad6ae;
+      --amber: #fff0c3;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(160deg, #f7faee 0%, #e7f0cf 55%, #f9f4dd 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .page { max-width: 1600px; margin: 0 auto; padding: 40px 28px 70px; }
+    .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    h1 { max-width: 850px; margin: 10px 0 12px; font-size: clamp(38px, 5vw, 72px); line-height: .98; letter-spacing: -.045em; }
+    h2 { margin: 0; font-size: 26px; letter-spacing: -.025em; }
+    h3 { margin: 0; font-size: 17px; }
+    p { line-height: 1.5; }
+    .lede { max-width: 780px; margin: 0; color: var(--muted); font-size: 18px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+    .chip { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.72); font-size: 13px; font-weight: 700; }
+    .mentor-note {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 14px;
+      align-items: start;
+      margin: 30px 0 34px;
+      padding: 18px;
+      border: 2px solid #bd6d24;
+      border-radius: 16px;
+      background: #fff7e7;
+      box-shadow: 0 12px 30px rgba(80,62,20,.08);
+    }
+    .mentor-note .icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #ffd98d; font-weight: 900; font-size: 20px; }
+    .mentor-note p { margin: 5px 0 0; color: #6f5225; }
+    .section-head { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin: 35px 0 16px; }
+    .section-head p { max-width: 650px; margin: 0; color: var(--muted); }
+    .phones {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(270px, 1fr));
+      gap: 20px;
+      overflow-x: auto;
+      padding: 8px 2px 28px;
+      scroll-snap-type: x mandatory;
+    }
+    .screen-wrap { min-width: 270px; scroll-snap-align: start; }
+    .screen-label { display: flex; align-items: center; gap: 8px; margin: 0 0 9px 8px; font-weight: 850; }
+    .step { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--ink); color: white; font-size: 12px; }
+    .phone {
+      min-height: 620px;
+      border: 9px solid var(--ink);
+      border-radius: 31px;
+      overflow: hidden;
+      background: var(--cream);
+      box-shadow: 0 18px 42px rgba(36,53,14,.18);
+    }
+    .phone-head { padding: 18px; background: var(--lime); }
+    .phone-head small, .small-label { display: block; font-size: 10px; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+    .phone-title { margin-top: 7px; font-size: 23px; line-height: 1.12; font-weight: 900; letter-spacing: -.025em; }
+    .phone-body { padding: 17px; }
+    .phone-copy { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .progress { height: 7px; margin: 0 0 17px; overflow: hidden; border-radius: 99px; background: #e1e9cc; }
+    .progress > div { height: 100%; border-radius: inherit; background: var(--coral); }
+    .card { margin-bottom: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .card.soft { background: #f5f8ec; }
+    .card.warn { border-color: #dfad57; background: #fff7e7; }
+    .card.flag-green { border: 0; border-left: 5px solid #78a329; background: #eef7d2; }
+    .card.flag-amber { border: 0; border-left: 5px solid #d98a2c; background: var(--amber); }
+    .card p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .input { margin-bottom: 10px; padding: 11px 12px; border: 1px solid #b7c39b; border-radius: 10px; background: white; color: #788266; font-size: 12px; }
+    .choice { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: white; font-size: 12px; font-weight: 750; }
+    .choice.selected { border: 2px solid #78a329; background: #f4fadf; }
+    .tick { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #78a329; color: white; font-size: 11px; }
+    .button { margin-top: 13px; padding: 13px; border-radius: 11px; background: var(--coral); color: #28150f; text-align: center; font-weight: 900; font-size: 13px; }
+    .button.secondary { margin-top: 8px; background: var(--ink); color: white; }
+    .source-row { margin-top: 12px; text-align: center; color: var(--muted); font-size: 10px; }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .metric { padding: 9px 5px; border-radius: 9px; background: #f1f5e5; text-align: center; }
+    .metric strong { display: block; margin-top: 3px; font-size: 15px; }
+    .metric.net { background: #e2f3c3; }
+    .architecture {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-top: 14px;
+      padding: 22px;
+      border-radius: 18px;
+      background: var(--ink);
+      color: white;
+    }
+    .arch-card { padding: 16px; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; background: rgba(255,255,255,.07); }
+    .arch-card small { color: #cbd9ae; }
+    .arrow { display: grid; place-items: center; color: var(--lime); font-size: 22px; }
+    .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .scope-card { padding: 20px; border-radius: 16px; background: rgba(255,255,255,.78); border: 1px solid var(--line); }
+    .scope-card ul { margin: 12px 0 0; padding-left: 20px; color: var(--muted); line-height: 1.7; }
+    .approval { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .approve-option { flex: 1 1 280px; padding: 17px; border: 2px solid var(--line); border-radius: 14px; background: white; cursor: pointer; }
+    .approve-option:hover { border-color: #78a329; transform: translateY(-1px); }
+    .approve-option.selected { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(255,115,77,.18); }
+    .approve-option p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    @media (max-width: 900px) {
+      .architecture { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); }
+      .scope-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="eyebrow">FIT5120 onboarding project - mentor review</div>
+    <h1>Middle-Age Health Action</h1>
+    <p class="lede">A simple mobile-first app that connects Malaysian mortality context, lifestyle awareness, practical first actions, and direct behaviour savings.</p>
+    <div class="chips">
+      <span class="chip">Audience: Malaysians aged 40-60</span>
+      <span class="chip">React + TypeScript</span>
+      <span class="chip">FastAPI + Python</span>
+      <span class="chip">No accounts or clinical diagnosis</span>
+      <span class="chip">Openly licensed data only</span>
+    </div>
+
+    <section class="mentor-note">
+      <div class="icon">?</div>
+      <div>
+        <h3>Mentor decision required before real mortality values are enabled</h3>
+        <p>May this non-commercial student prototype use WHO Global Health Estimates, WHO STEPS, and WHO health guidelines under CC BY-NC-SA 3.0 IGO? The interface below leaves dependent results gated until approval.</p>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <div><div class="eyebrow">Approved journey</div><h2>Five guided screens</h2></div>
+      <p>One decision at a time. Mortality context, lifestyle flags, action selection, and financial projections remain visibly separate.</p>
+    </div>
+
+    <section class="phones">
+      <article class="screen-wrap">
+        <div class="screen-label"><span class="step">1</span>Welcome</div>
+        <div class="phone">
+          <div class="phone-head">
+            <small>Health choices, made tangible</small>
+            <div class="phone-title">Make one healthier choice feel financially real</div>
+          </div>
+          <div class="phone-body">
+            <p class="phone-copy">Understand Malaysian mortality context, review five lifestyle areas, and see what changing one spending habit could save.</p>
+            <div class="card soft"><strong>Population context</strong><p>Open-data insight, never presented as your personal probability.</p></div>
+            <div class="card soft"><strong>Lifestyle awareness</strong><p>Tobacco, alcohol, activity, fruit and vegetables, and sugary drinks.</p></div>
+            <div class="card soft"><strong>Direct savings</strong><p>Your weekly spending inputs, projected without investment returns.</p></div>
+            <div class="button">Start assessment</div>
+            <div class="source-row">Method - Sources - Licences</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <div class="screen-label"><span class="step">2</span>About you</div>
+        <div class="phone">
+          <div class="phone-head">
+            <small>Step 2 of 5</small>
+            <div class="phone-title">A short lifestyle check</div>
+          </div>
+          <div class="phone-body">
+            <div class="progress" aria-label="Assessment progress: 40 percent"><div style="width:40%"></div></div>
+            <span class="small-label">Demographics</span>
+            <div class="input">Age between 40 and 60</div>
+            <div class="input">Dataset-compatible sex</div>
+            <span class="small-label" style="margin-top:15px;">Five lifestyle areas</span>
+            <div class="choice">Tobacco use <span>›</span></div>
+            <div class="choice">Alcohol pattern <span>›</span></div>
+            <div class="choice">Physical activity <span>›</span></div>
+            <div class="choice">Fruit and vegetables <span>›</span></div>
+            <div class="choice">Sugary drinks <span>›</span></div>
+            <div class="button">Review my context</div>
+            <div class="source-row">Required fields and why they are asked</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <div class="screen-label"><span class="step">3</span>Health context</div>
+        <div class="phone">
+          <div class="phone-head">
+            <small>Your health context</small>
+            <div class="phone-title">See the evidence clearly</div>
+          </div>
+          <div class="phone-body">
+            <span class="small-label">Malaysian mortality context</span>
+            <div class="card warn"><strong>Data source awaiting mentor approval</strong><p>No cause-of-death figure is displayed until the licence decision is confirmed.</p></div>
+            <span class="small-label" style="margin-top:15px;">Illustrative layout only</span>
+            <div class="card flag-green"><strong>Physical activity</strong><p>Guideline flag and evidence explanation would appear here.</p></div>
+            <div class="card flag-amber"><strong>Fruit and vegetables</strong><p>Guideline flag and evidence explanation would appear here.</p></div>
+            <p class="phone-copy">All flagged areas are shown. The app does not rank them or estimate personal disease probability.</p>
+            <div class="button">Choose my first action</div>
+            <div class="source-row">View calculation method and evidence</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <div class="screen-label"><span class="step">4</span>Choose action</div>
+        <div class="phone">
+          <div class="phone-head">
+            <small>You remain in control</small>
+            <div class="phone-title">Choose one realistic first action</div>
+          </div>
+          <div class="phone-body">
+            <div class="choice selected"><span>Action for a flagged area</span><span class="tick">✓</span></div>
+            <div class="card soft"><strong>Why this may help</strong><p>Short explanation linked to its openly licensed evidence source.</p></div>
+            <div class="card soft"><strong>Practical steps</strong><p>1. Small starting step<br>2. Realistic weekly target<br>3. How to maintain it</p></div>
+            <span class="small-label" style="margin-top:16px;">Separate savings behaviour</span>
+            <div class="choice selected"><span>Sugary drinks</span><span class="tick">✓</span></div>
+            <div class="choice">Tobacco products <span>○</span></div>
+            <div class="choice">Alcohol <span>○</span></div>
+            <div class="button">Calculate direct savings</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-wrap">
+        <div class="screen-label"><span class="step">5</span>Savings + goal</div>
+        <div class="phone">
+          <div class="phone-head">
+            <small>Your own weekly values</small>
+            <div class="phone-title">See what this change could free up</div>
+          </div>
+          <div class="phone-body">
+            <div class="input">Current weekly spending: RM</div>
+            <div class="input">Target weekly spending: RM</div>
+            <div class="input">Healthier replacement cost: RM</div>
+            <div class="metric-grid">
+              <div class="metric"><small>Gross</small><strong>RM -</strong></div>
+              <div class="metric"><small>Replacement</small><strong>RM -</strong></div>
+              <div class="metric net"><small>Net</small><strong>RM -</strong></div>
+            </div>
+            <div class="card soft" style="margin-top:12px;"><strong>Weekly - Monthly - Annual</strong><p>No interest, investment return, medical-cost avoidance, or productivity estimate.</p></div>
+            <span class="small-label" style="margin-top:15px;">One active goal</span>
+            <div class="input">Chosen action and weekly target</div>
+            <div class="input">Target date</div>
+            <div class="button">Save goal on this device</div>
+            <div class="source-row">Browser-only storage - no account</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <div class="section-head">
+      <div><div class="eyebrow">Minimal architecture</div><h2>One deployable application</h2></div>
+      <p>No database, authentication, queues, microservices, or Cloudflare dependency in the MVP.</p>
+    </div>
+    <section class="architecture">
+      <div class="arch-card"><small>FRONTEND</small><h3>React + Vite + TypeScript</h3><p>Forms, accessible visual hierarchy, projections, and goal interactions.</p></div>
+      <div class="arrow">→</div>
+      <div class="arch-card"><small>BACKEND</small><h3>FastAPI + Python</h3><p>Validation, evidence rules, dataset access, and savings calculations.</p></div>
+      <div class="arrow">→</div>
+      <div class="arch-card"><small>DATA</small><h3>Versioned open snapshots</h3><p>Official API or direct download, plus source, licence, and update metadata.</p></div>
+      <div class="arrow">+</div>
+      <div class="arch-card"><small>LOCAL STATE</small><h3>Browser storage</h3><p>One active goal and latest result on the same device only.</p></div>
+    </section>
+
+    <section class="scope-grid">
+      <div class="scope-card">
+        <div class="eyebrow">Included in prototype</div>
+        <ul>
+          <li>Age and dataset-compatible sex</li>
+          <li>Five lifestyle areas with validation</li>
+          <li>All evidence-supported flags shown separately</li>
+          <li>One chosen action with 2-3 practical steps</li>
+          <li>Gross, replacement, and net direct savings</li>
+          <li>Weekly, monthly, and annual projections</li>
+          <li>One browser-stored goal</li>
+        </ul>
+      </div>
+      <div class="scope-card">
+        <div class="eyebrow">Explicitly excluded</div>
+        <ul>
+          <li>Diagnosis or personal disease probability</li>
+          <li>Clinical measurements or medical history</li>
+          <li>Health scores or ranked lifestyle risks</li>
+          <li>Healthcare-cost and productivity projections</li>
+          <li>Investment returns or compound growth</li>
+          <li>Accounts, PostgreSQL, and cross-device sync</li>
+          <li>Web scraping or unlicensed data</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="approval">
+      <div class="approve-option" data-choice="approve-mentor-prototype" onclick="toggleSelect(this)">
+        <h3>Approve mentor prototype</h3>
+        <p>Use this visual artefact for mentor discussion and proceed to the remaining design checks.</p>
+      </div>
+      <div class="approve-option" data-choice="revise-mentor-prototype" onclick="toggleSelect(this)">
+        <h3>Request changes</h3>
+        <p>Select this, then describe the changes in the terminal.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
