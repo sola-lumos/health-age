@@ -62,3 +62,10 @@ These two items are intentionally not represented as complete. The app fails clo
 - Automated coverage proving all user-facing English copy is sourced from the translation-ready catalogue.
 
 The stylesheet already includes reduced-motion handling and the mobile flow passed manual browser review, but those checks are not yet automated. These gaps do not block mentor visual review, and they are not claimed as complete course-project Definition of Done evidence.
+
+## Evidence-contract hardening still pending
+
+- Source activation currently checks approval, path containment, snapshot existence, and checksum before reporting a source enabled. Provenance completeness and the expected dataset schema are not yet validated at that same registry seam; schema failure is handled later by the data-specific parser.
+- Some manifest or snapshot filesystem read failures can still escape as startup or server errors instead of becoming structured evidence-unavailable responses.
+
+These are implementation gaps against `backend/datasets/README.md`. The evidence contract remains fail-closed by design and should not be weakened to match the current gaps.

@@ -4,7 +4,7 @@ Date: 2026-08-02
 
 Status: approved and implemented baseline
 
-Current durable design contract: root `DESIGN.md`. This dated specification remains the detailed requirements, course-mapping, and decision-rationale record.
+Current durable authorities: root `PRODUCT.md` for product behaviour, `ARCHITECTURE.md` for technical structure, `DESIGN.md` for UI, and `backend/datasets/README.md` for evidence governance. This dated specification remains the detailed requirements, course-mapping, and decision-rationale record.
 
 Working title: Middle-Age Health Action
 

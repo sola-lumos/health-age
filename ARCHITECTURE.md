@@ -1,0 +1,140 @@
+# Middle-Age Health Action Architecture Contract
+
+Status: current teammate-facing technical authority
+
+Last updated: 2026-08-02
+
+## Purpose and authority
+
+This file defines the deployed system shape, module interfaces and seams, cross-tier change procedure, persistence implementation, evidence integration, and privacy and security controls.
+
+Use `PRODUCT.md` for product behaviour, `DESIGN.md` for presentation, `backend/datasets/README.md` for evidence activation and snapshot governance, and `localtesting.md` for operational commands. The approved dated specification at `docs/superpowers/specs/2026-08-02-middle-age-health-action-design.md` remains the detailed requirements and decision-rationale baseline.
+
+Do not put temporary plans, test counts, implementation diary entries, or selector-level UI rules in this file.
+
+## System shape
+
+```mermaid
+flowchart LR
+    User["User"] --> Journey["React journey module"]
+    Journey --> Http["Typed HTTP adapter"]
+    Http --> Routes["FastAPI route interfaces"]
+    Routes --> Assessment["Assessment module"]
+    Routes --> Savings["Savings module"]
+    Assessment --> Registry["Evidence registry module"]
+    Assessment --> Mortality["Mortality-context module"]
+    Registry --> Snapshots["Versioned local snapshots"]
+    Journey --> Goal["Goal-storage module"]
+    Goal --> Browser["Browser Storage adapter"]
+```
+
+## Stack and runtime topology
+
+- Frontend: React, Vite, and TypeScript.
+- Backend: FastAPI, Python, strict Pydantic models, `uv`, and Ruff.
+- Local development: Vite proxies `/api` to FastAPI.
+- Production package: one FastAPI process serves the compiled React application and API.
+- Goal persistence: browser `localStorage` only.
+- Evidence storage: versioned local CSV, Parquet, or JSON snapshots obtained through official APIs or direct downloads.
+
+PostgreSQL, Cloudflare, accounts, analytics, and runtime third-party data calls are not part of the current architecture. Adding one requires the product decision described in `PRODUCT.md` and a corresponding architecture change.
+
+## Module interfaces and seams
+
+A module should hide substantial behaviour behind a small interface. Tests and callers cross the same seam. Do not introduce a port or adapter merely because a folder exists; one adapter is a hypothetical seam, while two real adapters justify one.
+
+| Module | Interface | Implementation and seam rules |
+| --- | --- | --- |
+| Client journey | Five screen states, transitions, and screen events | `frontend/src/App.tsx` coordinates the journey. Feature screens receive typed props. Domain calculations do not belong here. |
+| Feature screens | User events and renderable typed state | `frontend/src/features/` owns screen-specific validation and composition. Reusable presentation belongs in shared modules governed by `DESIGN.md`. |
+| HTTP access | `getHealth`, `getSources`, `submitAssessment`, and `calculateSavings` | `frontend/src/services/api.ts` is the browser adapter at the `/api` seam. Keep transport errors inside this module. |
+| Cross-tier data | JSON request and response shapes | Backend Pydantic models are authoritative. `frontend/src/types.ts` mirrors their JSON interface and changes in the same work item. |
+| Assessment | `AssessmentRequest → AssessmentResponse` | `backend/app/services/assessment.py` combines population context, gated observations, recommendations, and eligible savings behaviours without persistence. The source registry is supplied to it. |
+| Evidence registry | Source listing, feature availability, and verified snapshot lookup | `backend/app/services/source_registry.py` hides manifest parsing, approval, path safety, snapshot existence, and checksum verification. It fails closed. |
+| Mortality context | Registry plus dataset sex to `PopulationContext` | `backend/app/services/mortality.py` owns snapshot parsing and visible limitations. Parsing details remain internal. |
+| Savings | `SavingsRequest → SavingsResponse` | `backend/app/services/savings.py` is a pure in-process module using decimal arithmetic and half-up cent rounding. It needs no adapter. |
+| Goal persistence | Load and save `ActiveGoalV1` | `frontend/src/services/goalStorage.ts` owns version and required-core-field validation plus failure recovery. Browser `Storage` and injected test storage are the two adapters at this seam. |
+| Content catalogue | Translation-ready user-facing messages | `frontend/src/content/en.ts` is the catalogue. When touching an inline literal, migrate it instead of adding another one. |
+| Presentation system | Shell, field, evidence, tokens, and interaction states | Shared presentation modules, `index.css`, and `App.css` implement the interface defined by `DESIGN.md`. |
+
+## Cross-tier interface changes
+
+An API change is incomplete unless one work item updates every affected part:
+
+1. backend Pydantic request or response model;
+2. route or backend module behaviour;
+3. frontend type;
+4. frontend HTTP adapter and caller;
+5. backend interface tests; and
+6. frontend adapter or journey tests.
+
+Strict backend models continue to reject extra fields. Do not add compatibility fallbacks for hypothetical legacy shapes.
+
+## Evidence integration
+
+`backend/datasets/sources.json` is the runtime source-approval and feature-gate registry. `backend/datasets/README.md` controls evidence activation and the snapshot-update procedure.
+
+- Runtime requests never scrape websites or call third-party data providers.
+- The source registry resolves an approved feature to a verified local snapshot.
+- Registered paths must remain inside `backend/datasets/`.
+- Missing, unapproved, corrupt, incompatible, or checksum-mismatched evidence produces structured unavailability.
+- Assessment modules receive the registry; they do not open arbitrary source paths or invent fallbacks.
+- Snapshot parsing and schema validation remain inside the data-specific module.
+
+A dataset refresh is a controlled developer operation followed by registry, parsing, interface, and behaviour tests.
+
+## Savings implementation
+
+The backend savings module owns the calculation in `PRODUCT.md`. It uses `Decimal` values and half-up cent rounding and returns gross, replacement, and net figures for weekly, monthly, and annual periods.
+
+The frontend displays returned values and labels; it does not reproduce the calculation. The backend remains stateless, so the current frontend journey restricts savings choices to behaviours returned as eligible by the assessment.
+
+## Goal-storage implementation
+
+`frontend/src/services/goalStorage.ts` owns the versioned `ActiveGoalV1` shape, core-field validation, browser-storage adapter, and failure recovery.
+
+- Saving replaces the existing goal under one versioned storage key.
+- Loading validates the stored version and required core fields before exposing the goal to the journey.
+- Raw assessment answers never cross the goal-storage seam.
+- A schema change requires an explicit new version and safe loading or migration behaviour.
+- A read or write failure must not remove the current in-memory result.
+
+## Privacy and security controls
+
+- Assessment and financial request bodies stay in memory and out of application logs.
+- Raw assessment answers are not written to browser storage or a backend store.
+- Backend schemas reject unknown, malformed, and out-of-range input.
+- Validation responses omit submitted values.
+- API responses use privacy-aware caching, including `Cache-Control: no-store` for user-specific responses.
+- Responses include a server-generated request identifier and the configured content-security, frame, referrer, permissions, and content-type headers.
+- Source paths cannot escape the dataset directory.
+- No analytics, account, external submission, or server-persistence adapter exists in the current system.
+
+## Technical change routing
+
+| Change | Required path |
+| --- | --- |
+| New or changed API field | Follow the complete cross-tier interface-change list in one work item. |
+| New health claim, threshold, or recommendation | Obtain the product and source decision first; follow the dataset activation process; implement the source-aware backend rule, catalogue copy, UI, and enabled/disabled/corrupt/boundary tests. |
+| New journey branch | Confirm the product contract; update journey state, focus, back behaviour, all relevant states, shared presentation, and tests. |
+| New savings behaviour | Obtain the product decision first; preserve independence from health interpretation; update backend and frontend enums, eligibility, catalogue copy, calculation tests, and journey tests together. |
+| Dataset refresh | Follow `backend/datasets/README.md`; update provenance, date, checksum, parsing expectations, and tests together. |
+| Goal schema change | Version the schema, define safe loading or migration, update both storage adapters and failure tests, and keep assessment answers excluded. |
+| Dependency or toolchain change | Update only the relevant manifest and lockfile, then update `localtesting.md` if commands change. Python remains `uv` plus Ruff. |
+| New infrastructure or persistence | Obtain the product decision first, then define the new interface, seam, threat model, migration, recovery, and operational verification. |
+
+## Coherent technical change checklist
+
+Before handoff, confirm that the change:
+
+- preserves the current product, UI, evidence, privacy, and output-separation contracts;
+- keeps substantial behaviour behind a small module interface;
+- changes backend and frontend interfaces together;
+- keeps every health or population statement connected to approved source identifiers;
+- fails closed when evidence is unavailable or corrupt;
+- keeps assessment inputs session-only;
+- covers relevant default, invalid, unavailable, empty, negative-net, retry, and storage-failure paths;
+- passes the applicable backend, Ruff, frontend, typecheck, build, and browser checks in `localtesting.md`; and
+- records dated results in `docs/verification/` rather than in a durable contract.
+
+Update this file when an intended system shape, module interface, seam, cross-tier contract, persistence rule, evidence integration, or security control changes. Do not update it for an internal refactor that preserves those contracts.

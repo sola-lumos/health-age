@@ -1,6 +1,26 @@
-# Dataset snapshots
+# Dataset and Evidence Contract
 
-Runtime calculations never scrape websites or call third-party data services. A feature is available only when its manifest entry is approved, has a local snapshot, stays inside this directory, and matches its registered SHA-256 checksum.
+Status: current source, licence, activation, and snapshot authority
+
+Last updated: 2026-08-02
+
+`sources.json` is the complete source inventory and runtime truth for source approval and feature activation. Runtime calculations never scrape websites or call third-party data services.
+
+## Evidence activation contract
+
+A health or population result may be enabled only when all of the following are true:
+
+1. the source is official and has an explicit reusable licence;
+2. data came from an official API or direct file download, never HTML scraping;
+3. the exact snapshot is committed locally;
+4. provenance, retrieval date, version or data date, and SHA-256 are registered;
+5. the local path stays inside this dataset directory;
+6. the checksum and expected schema validate; and
+7. the source is approved for the specific feature.
+
+Missing, pending, rejected, corrupt, incompatible, path-unsafe, or checksum-mismatched evidence returns structured unavailability. It must never enable a fallback claim, inferred threshold, or model-generated recommendation.
+
+Runtime requests use committed snapshots only. Updating evidence is a controlled developer operation, not an application feature.
 
 ## Enabled snapshot
 
@@ -42,11 +62,26 @@ The following WHO indicators are openly licensed candidates for future Malaysian
 
 These indicators describe populations aged 15 years and older. They do not support a personal health risk, a middle-age-specific threshold, or a user-level recommendation.
 
+### Mentor-gated source sets
+
+Three additional WHO candidate sets are registered without snapshots and remain disabled under `pending_mentor_approval`:
+
+- WHO Global Health Estimates for `age_sex_cause_context`;
+- WHO STEPS for `lifestyle_evidence_rules`; and
+- relevant WHO health guidelines for `lifestyle_recommendations`.
+
+Their registered licence is CC BY-NC-SA 3.0 IGO. They cannot activate unless the mentor accepts that licence for the prototype and every activation condition above is completed.
+
 ## Controlled update process
 
 1. Confirm the official catalogue still states an eligible open licence.
 2. Download through the registered official direct-download URL; do not scrape HTML.
-3. Review the schema and latest date.
-4. Store the new versioned snapshot under `raw/`.
-5. Calculate `shasum -a 256 <snapshot>` and update `sources.json`.
-6. Run the complete backend suite; checksum or schema mismatches must fail closed.
+3. Record the publisher, official URL, licence, retrieval date, and version or data date.
+4. Review and document the expected schema and latest date.
+5. Store the new versioned snapshot under `raw/`.
+6. Calculate `shasum -a 256 <snapshot>` and update `sources.json`.
+7. Approve only the specific feature supported by the source and registered rule.
+8. Test enabled, disabled, missing, path-unsafe, corrupt, checksum-mismatched, schema-incompatible, and boundary paths.
+9. Run the complete backend suite; every invalid evidence state must fail closed.
+
+Do not replace a snapshot without updating its provenance, dates, checksum, parsing expectations, source registry tests, and visible limitations.
