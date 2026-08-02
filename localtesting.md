@@ -1,6 +1,10 @@
 # Local Testing and Review
 
-This is the required runbook for starting and reviewing the application locally. The repository is currently at the approved-design stage; the commands below are the implementation contract and become executable when the frontend and backend scaffold is added after design-specification review.
+This is the controlling runbook for starting, testing, and reviewing the application locally.
+
+The latest recorded results and mentor-review screenshots are in `docs/verification/2026-08-02-local-prototype-review.md`.
+
+Prerequisites: `uv`, Python 3.12+, Node.js 20.19+, and npm.
 
 ## Expected local services
 
@@ -17,11 +21,10 @@ This is the required runbook for starting and reviewing the application locally.
 
 ```bash
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+uv sync --locked
 ```
+
+`uv` reads `pyproject.toml`, verifies `uv.lock`, and manages `backend/.venv` automatically.
 
 ### Frontend
 
@@ -38,8 +41,7 @@ Use two terminal windows from the repository root.
 
 ```bash
 cd backend
-source .venv/bin/activate
-python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 ### Terminal 2 - frontend
@@ -62,9 +64,9 @@ Expected review path:
 
 1. Complete age, sex, and five lifestyle areas.
 2. Confirm missing or invalid answers show inline validation.
-3. Confirm mortality information is disabled when its source licence is not approved.
-4. Review all evidence-supported lifestyle flags without a health score or ranking.
-5. Choose one first action and a separate spending-linked behaviour.
+3. Confirm the checksum-verified OpenDOSM all-age mortality context appears separately from lifestyle information.
+4. Confirm age-and-sex causes, lifestyle flags, and recommendations remain visibly unavailable while their WHO licences await mentor approval.
+5. Choose a separate spending-linked behaviour reported in the assessment.
 6. Enter current, target, and replacement weekly amounts.
 7. Verify gross, replacement, and net weekly, monthly, and annual figures.
 8. Save one goal, reload the browser, and verify that goal remains on the same device.
@@ -75,8 +77,10 @@ Expected review path:
 
 ```bash
 cd backend
-source .venv/bin/activate
-python -m pytest
+uv sync --locked
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
 ```
 
 ### Frontend unit tests
@@ -84,14 +88,36 @@ python -m pytest
 ```bash
 cd frontend
 npm test
+npm run typecheck
+npm run build
 ```
 
-### Browser flow tests
+### Dependency audits
+
+These commands require internet access to query the package advisory services.
+
+```bash
+cd backend
+uv run pip-audit --local
+
+cd ../frontend
+npm audit
+```
+
+## Review the production package locally
+
+Build the frontend first, then start FastAPI. FastAPI detects `frontend/dist` and serves it at `http://127.0.0.1:8000/` while keeping `/api/*` and `/docs` available.
 
 ```bash
 cd frontend
-npm run test:e2e
+npm run build
+
+cd ../backend
+uv sync --locked
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
+
+The normal two-terminal Vite workflow remains the recommended development path because it provides hot reload.
 
 ## Stop the application
 
