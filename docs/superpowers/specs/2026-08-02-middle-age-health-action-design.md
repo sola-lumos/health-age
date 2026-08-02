@@ -2,7 +2,9 @@
 
 Date: 2026-08-02
 
-Status: Approved conversational design, awaiting written-specification review
+Status: approved and implemented baseline
+
+Current durable design contract: root `DESIGN.md`. This dated specification remains the detailed requirements, course-mapping, and decision-rationale record.
 
 Working title: Middle-Age Health Action
 
