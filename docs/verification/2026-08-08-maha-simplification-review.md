@@ -86,3 +86,39 @@ Playwright CLI exercised the Vite frontend and FastAPI backend through the live 
 - No API path, schema, calculation, dataset, source gate, or persistence contract changed.
 - The pre-existing project-local AgilePlace documentation and tooling changes were preserved and
   excluded from this implementation's staging scope.
+
+## Source disclosure clarification
+
+The source list now presents user-facing availability instead of raw registry states. Public access
+is shown as `View official source`; runtime readiness is shown separately as `Available in MAHA`,
+`Source identified — not imported`, `Licence review required`, `Not approved for MAHA`, or
+`Temporarily unavailable` with a short reason.
+
+Fresh verification after this change:
+
+```text
+npm test
+10 test files passed; 31 tests passed
+
+npm run typecheck
+passed
+
+npm run build
+passed; 46 modules transformed
+
+uv sync --locked
+resolved 55 packages; audited 53 packages
+
+uv run ruff check .
+passed
+
+uv run ruff format --check .
+19 files already formatted
+
+uv run pytest
+39 tests passed
+```
+
+Playwright expanded the live source disclosure at `390 × 844` and `1440 × 1000`. At both widths,
+document width equalled viewport width. All six registered sources showed their expected public
+access and MAHA availability wording. The browser console reported zero errors and zero warnings.

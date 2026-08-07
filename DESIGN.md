@@ -120,6 +120,19 @@ separate labelled regions. Warning, error, success, positive-savings, break-even
 additional-investment states preserve their text labels and semantic treatment. The UI must never
 make unavailable evidence look like a healthy or zero-risk outcome.
 
+The source disclosure separates public access from MAHA runtime availability:
+
+- `Available in MAHA` means a verified local snapshot is currently used by a feature.
+- `Source identified — not imported` means an openly licensed source is known but has not been
+  imported, verified, and mapped to a feature.
+- `Licence review required` means licence acceptance and a verified local snapshot are still
+  required.
+- `Not approved for MAHA` and `Temporarily unavailable` cover rejected or failed registered
+  sources without exposing internal registry status names.
+
+Official links use `View official source`; an official public page does not imply that its data is
+active in MAHA.
+
 ## Interaction and accessibility
 
 - Preserve semantic landmarks, heading order, field labels, descriptions, alerts, and status

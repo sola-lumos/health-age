@@ -10,8 +10,44 @@ interface WelcomeScreenProps {
   health?: HealthResponse
 }
 
-function sourceStatus(source: SourceEntry): string {
-  return source.runtimeStatus.replaceAll('_', ' ')
+interface SourcePresentation {
+  label: string
+  detail: string
+}
+
+function sourcePresentation(source: SourceEntry): SourcePresentation {
+  if (source.runtimeStatus === 'enabled') {
+    return {
+      label: messages.welcome.sourceAvailable,
+      detail: messages.welcome.sourceAvailableDetail,
+    }
+  }
+
+  if (source.approvalStatus === 'identified_not_snapshotted') {
+    return {
+      label: messages.welcome.sourceIdentified,
+      detail: messages.welcome.sourceIdentifiedDetail,
+    }
+  }
+
+  if (source.approvalStatus === 'pending_mentor_approval') {
+    return {
+      label: messages.welcome.sourceLicenceReview,
+      detail: messages.welcome.sourceLicenceReviewDetail,
+    }
+  }
+
+  if (source.approvalStatus === 'rejected') {
+    return {
+      label: messages.welcome.sourceRejected,
+      detail: messages.welcome.sourceRejectedDetail,
+    }
+  }
+
+  return {
+    label: messages.welcome.sourceUnavailable,
+    detail: messages.welcome.sourceUnavailableDetail,
+  }
 }
 
 export function WelcomeScreen({
@@ -79,6 +115,7 @@ export function WelcomeScreen({
           <ul className="source-list">
             {sources.map((source) => {
               const url = source.landingPageUrl
+              const presentation = sourcePresentation(source)
               return (
                 <li key={source.id}>
                   <div>
@@ -86,11 +123,12 @@ export function WelcomeScreen({
                     <span>
                       {source.publisher} · {source.licence}
                     </span>
+                    <p className="source-detail">{presentation.detail}</p>
                   </div>
-                  <span className="source-status">{sourceStatus(source)}</span>
+                  <span className="source-status">{presentation.label}</span>
                   {url ? (
                     <a href={url} target="_blank" rel="noreferrer">
-                      Open source
+                      {messages.welcome.viewOfficialSource}
                     </a>
                   ) : null}
                 </li>
