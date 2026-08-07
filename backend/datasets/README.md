@@ -2,7 +2,7 @@
 
 Status: current source, licence, activation, and snapshot authority
 
-Last updated: 2026-08-02
+Last updated: 2026-08-08
 
 `sources.json` is the complete source inventory and runtime truth for source approval and feature activation. Runtime calculations never scrape websites or call third-party data services.
 
@@ -18,7 +18,10 @@ A health or population result may be enabled only when all of the following are 
 6. the checksum and expected schema validate; and
 7. the source is approved for the specific feature.
 
-Missing, pending, rejected, corrupt, incompatible, path-unsafe, or checksum-mismatched evidence returns structured unavailability. It must never enable a fallback claim, inferred threshold, or model-generated recommendation.
+Missing, pending, rejected, corrupt, incompatible, path-unsafe, or checksum-mismatched evidence
+fails closed inside the registry. Population context may return a structured unavailable result;
+unsupported lifestyle observations and recommendations are omitted from public responses. Invalid
+evidence must never enable a fallback claim, inferred threshold, or model-generated recommendation.
 
 Runtime requests use committed snapshots only. Updating evidence is a controlled developer operation, not an application feature.
 
@@ -62,15 +65,18 @@ The following WHO indicators are openly licensed candidates for future Malaysian
 
 These indicators describe populations aged 15 years and older. They do not support a personal health risk, a middle-age-specific threshold, or a user-level recommendation.
 
-### Mentor-gated source sets
+### Mentor-approved source sets awaiting implementation
 
-Three additional WHO candidate sets are registered without snapshots and remain disabled under `pending_mentor_approval`:
+The mentor accepted the CC BY-NC-SA 3.0 IGO licence for three WHO candidate sets. They are
+registered as `approved`, but remain disabled because verified local snapshots and feature-specific
+rules or recommendation content have not been added:
 
 - WHO Global Health Estimates for `age_sex_cause_context`;
 - WHO STEPS for `lifestyle_evidence_rules`; and
 - relevant WHO health guidelines for `lifestyle_recommendations`.
 
-Their registered licence is CC BY-NC-SA 3.0 IGO. They cannot activate unless the mentor accepts that licence for the prototype and every activation condition above is completed.
+Approval records the completed licence decision only. These sources cannot activate until every
+remaining activation condition above is completed.
 
 ## Controlled update process
 

@@ -74,11 +74,8 @@ export function ChooseActionScreen({
           </div>
         ) : (
           <div className="notice notice-warning">
-            <strong>Evidence-gated action</strong>
+            <strong>{messages.action.noneTitle}</strong>
             <p>{messages.action.none}</p>
-            {assessment.unavailable_features?.[0] ? (
-              <p>{assessment.unavailable_features[0].explanation}</p>
-            ) : null}
           </div>
         )}
       </section>

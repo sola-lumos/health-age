@@ -69,16 +69,8 @@ class Recommendation(StrictModel):
     source_ids: list[str]
 
 
-class UnavailableFeature(StrictModel):
-    id: str
-    title: str
-    explanation: str
-    source_ids: list[str]
-
-
 class AssessmentResponse(StrictModel):
     population_context: PopulationContext
     lifestyle_flags: list[LifestyleFlag]
     recommendations: list[Recommendation]
-    unavailable_features: list[UnavailableFeature]
     eligible_savings_behaviours: list[SavingsBehaviour]

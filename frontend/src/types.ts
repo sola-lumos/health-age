@@ -45,13 +45,6 @@ export interface Recommendation {
   source_ids: string[]
 }
 
-export interface UnavailableFeature {
-  id: string
-  title: string
-  explanation: string
-  source_ids: string[]
-}
-
 export type SavingsBehaviourId =
   | 'tobacco_products'
   | 'alcohol'
@@ -61,7 +54,6 @@ export interface AssessmentResponse {
   population_context: PopulationContext
   lifestyle_flags: LifestyleFlag[]
   recommendations: Recommendation[]
-  unavailable_features: UnavailableFeature[]
   eligible_savings_behaviours: SavingsBehaviourId[]
 }
 
@@ -95,31 +87,10 @@ export interface SourceEntry {
   landingPageUrl: string | null
   downloadUrl: string | null
   licence: string
-  dataAsOf: string | null
-  retrievedAt: string | null
-  sha256: string | null
-  enabledFeatures: string[]
-  approvalStatus:
-    | 'approved'
-    | 'pending_mentor_approval'
-    | 'identified_not_snapshotted'
-    | 'rejected'
-  snapshotPath: string | null
-  runtimeStatus:
-    | 'enabled'
-    | 'disabled'
-    | 'pending_mentor_approval'
-    | 'snapshot_missing'
-    | 'checksum_missing'
-    | 'checksum_mismatch'
-    | 'invalid_snapshot_path'
-  availableFeatures: string[]
 }
 
 export interface SourceRegistryResponse {
   sources: SourceEntry[]
-  registryStatus: 'available' | 'unavailable'
-  reason: string | null
 }
 
 export interface AssessmentDraft {

@@ -57,8 +57,8 @@ The primary journey remains deliberately small:
 | Step | Screen | Responsibility |
 | --- | --- | --- |
 | 1 | Welcome | Explain the value, limitations, and any locally saved goal. |
-| 2 | About you | Collect and validate the approved demographic and lifestyle inputs, with a reason for every field. |
-| 3 | Health context | Present population context separately from lifestyle observations and show neutral unavailable states for gated evidence. |
+| 2 | About you | Collect and validate the approved demographic and lifestyle inputs. |
+| 3 | Health context | Present population context separately from any evidence-supported lifestyle observations. |
 | 4 | Choose action | Present enabled recommendations and a separate eligible savings behaviour. |
 | 5 | Savings and goal | Calculate direct weekly, monthly, and annual amounts and save or replace one local goal. |
 
@@ -75,7 +75,7 @@ Every screen must handle its relevant loading, invalid, unavailable, empty, retr
 - Show all enabled lifestyle observations separately; do not combine or rank them.
 - The user chooses one practical first action from the enabled recommendations.
 - Sugary-drink frequency may enable a spending scenario, but it does not receive a health threshold without an approved source.
-- If evidence is pending, rejected, missing, corrupt, or incompatible, show structured unavailability instead of a fallback claim, inferred threshold, or model-generated recommendation.
+- If evidence is pending, rejected, missing, corrupt, or incompatible, omit the unsupported observation or recommendation instead of exposing internal readiness states or inventing a fallback claim.
 
 The activation rules and current evidence inventory are controlled by `backend/datasets/README.md` and `backend/datasets/sources.json`.
 

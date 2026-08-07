@@ -15,10 +15,6 @@ export function HealthContextScreen({
 }: HealthContextScreenProps) {
   const context = assessment.population_context
   const flags = assessment.lifestyle_flags
-  const unavailable = assessment.unavailable_features
-  const lifestyleRulesUnavailable = unavailable.some(
-    (feature) => feature.id === 'lifestyle_evidence_rules',
-  )
 
   return (
     <section className="screen">
@@ -84,35 +80,11 @@ export function HealthContextScreen({
             </div>
           ) : (
             <article className="neutral-card">
-              <p>
-                {lifestyleRulesUnavailable
-                  ? messages.context.emptyFlags
-                  : messages.context.noFlags}
-              </p>
-              {!lifestyleRulesUnavailable ? (
-                <p>{messages.context.maintenance}</p>
-              ) : null}
+              <p>{messages.context.noFlags}</p>
             </article>
           )}
         </section>
       </div>
-
-      {unavailable.length ? (
-        <section className="unavailable-section" aria-labelledby="unavailable-heading">
-          <div className="section-title-row">
-            <span className="section-number">03</span>
-            <h2 id="unavailable-heading">{messages.context.unavailable}</h2>
-          </div>
-          <div className="unavailable-grid">
-            {unavailable.map((feature) => (
-              <article className="notice notice-warning" key={feature.id}>
-                <h3>{feature.title}</h3>
-                <p>{feature.explanation}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      ) : null}
 
       <div className="screen-actions">
         <button className="primary-button" type="button" onClick={onContinue}>

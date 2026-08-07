@@ -443,7 +443,6 @@ legend {
 }
 
 .context-section,
-.unavailable-section,
 .choice-section {
   min-width: 0;
 }
@@ -498,18 +497,13 @@ legend {
   font-size: 0.82rem;
 }
 
-.flag-list,
-.unavailable-grid {
+.flag-list {
   display: grid;
   gap: var(--space-3);
 }
 
 .flag-card {
   border-left: 4px solid var(--line);
-}
-
-.unavailable-section {
-  margin-top: var(--space-6);
 }
 
 .source-reference {
@@ -876,8 +870,7 @@ legend {
 
   .value-grid,
   .two-column-fields,
-  .compact-choice-grid,
-  .unavailable-grid {
+  .compact-choice-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

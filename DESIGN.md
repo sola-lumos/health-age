@@ -82,8 +82,9 @@ reserved for progress tracks.
 - Page-level horizontal overflow is prohibited. The savings table contains its own overflow when
   necessary.
 
-Evidence sources, limitations, financial exclusions, and unavailable reasons stay in or directly
-beside the content region they qualify.
+Evidence sources, limitations, financial exclusions, and user-actionable population-context errors
+stay in or directly beside the content region they qualify. Internal source-readiness reasons do not
+appear in the public journey.
 
 ## Component treatments
 
@@ -116,10 +117,10 @@ gain screen-local shadows, accent colours, or decorative rotations.
 
 ### Evidence and financial states
 
-Population context, lifestyle observations, unavailable evidence, savings results, and goals remain
-separate labelled regions. Warning, error, success, positive-savings, break-even, and
-additional-investment states preserve their text labels and semantic treatment. The UI must never
-make unavailable evidence look like a healthy or zero-risk outcome.
+Population context, lifestyle observations, savings results, and goals remain separate labelled
+regions. Warning, error, success, positive-savings, break-even, and additional-investment states
+preserve their text labels and semantic treatment. Missing evidence produces no health claim and no
+public operational-readiness panel; it must never look like a healthy or zero-risk outcome.
 
 Source attribution appears only beside the health or population content it supports. Use the
 compact pattern `Data source: Publisher · Licence · View source`. Candidate sources, runtime

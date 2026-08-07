@@ -65,13 +65,8 @@ export const messages = {
     title: 'See the evidence clearly',
     population: 'Malaysian mortality context',
     lifestyle: 'Lifestyle observations',
-    unavailable: 'Unavailable evidence features',
-    emptyFlags:
-      'Lifestyle flags remain disabled until the mentor accepts the candidate evidence and verified rules are registered.',
     noFlags:
-      'No evidence-supported lifestyle flags were identified by the enabled rules.',
-    maintenance:
-      'Maintenance guidance: keep a simple weekly note of the habits you already follow and carry forward routines that feel sustainable. This does not add an evidence-supported health recommendation.',
+      'No evidence-supported lifestyle observations are available for this assessment.',
     mortalityMethodLabel: 'Local method',
     mortalityMethod:
       'The backend reads the checksum-verified local CSV snapshot, filters to the selected dataset sex and the overall row, then displays the most recent crude rate supplied by the source. It does not calculate personal risk.',
@@ -83,6 +78,7 @@ export const messages = {
     eyebrow: 'Step 4 of 5',
     title: 'Choose one realistic next step',
     available: 'Evidence-supported actions',
+    noneTitle: 'No recommendation available',
     none:
       'No health recommendation is enabled from the currently approved sources. You can still continue with a direct savings goal.',
     savings: 'Separate savings behaviour',

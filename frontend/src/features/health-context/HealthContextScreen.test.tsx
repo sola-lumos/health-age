@@ -6,7 +6,6 @@ import { HealthContextScreen } from './HealthContextScreen'
 function source(
   id: string,
   publisher: string,
-  runtimeStatus: SourceEntry['runtimeStatus'],
 ): SourceEntry {
   return {
     id,
@@ -15,20 +14,11 @@ function source(
     landingPageUrl: `https://example.com/${id}`,
     downloadUrl: null,
     licence: 'CC BY 4.0',
-    dataAsOf: null,
-    retrievedAt: null,
-    sha256: null,
-    enabledFeatures: [],
-    approvalStatus:
-      runtimeStatus === 'enabled' ? 'approved' : 'pending_mentor_approval',
-    snapshotPath: null,
-    runtimeStatus,
-    availableFeatures: [],
   }
 }
 
 describe('no lifestyle flags', () => {
-  it('shows neutral maintenance guidance only after enabled rules return no flags', () => {
+  it('shows a neutral empty state without implying a healthy result', () => {
     render(
       <HealthContextScreen
         assessment={{
@@ -45,7 +35,6 @@ describe('no lifestyle flags', () => {
           },
           lifestyle_flags: [],
           recommendations: [],
-          unavailable_features: [],
           eligible_savings_behaviours: [],
         }}
         sources={[]}
@@ -54,12 +43,11 @@ describe('no lifestyle flags', () => {
     )
 
     expect(
-      screen.getByText(/no evidence-supported lifestyle flags were identified/i),
+      screen.getByText(/no evidence-supported lifestyle observations are available/i),
     ).toBeInTheDocument()
-    expect(screen.getByText(/maintenance guidance:/i)).toBeInTheDocument()
   })
 
-  it('attributes the displayed result without listing candidate sources', () => {
+  it('attributes the displayed result without exposing operational readiness', () => {
     render(
       <HealthContextScreen
         assessment={{
@@ -76,19 +64,10 @@ describe('no lifestyle flags', () => {
           },
           lifestyle_flags: [],
           recommendations: [],
-          unavailable_features: [
-            {
-              id: 'future-rules',
-              title: 'Future rules unavailable',
-              explanation: 'This feature is not available.',
-              source_ids: ['candidate'],
-            },
-          ],
           eligible_savings_behaviours: [],
         }}
         sources={[
-          source('opendosm', 'Department of Statistics Malaysia', 'enabled'),
-          source('candidate', 'Candidate publisher', 'pending_mentor_approval'),
+          source('opendosm', 'Department of Statistics Malaysia'),
         ]}
         onContinue={vi.fn()}
       />,
@@ -97,5 +76,8 @@ describe('no lifestyle flags', () => {
     expect(screen.getByText(/department of statistics malaysia/i)).toBeVisible()
     expect(screen.getAllByRole('link', { name: 'View source' })).toHaveLength(1)
     expect(screen.queryByText(/candidate publisher/i)).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: /unavailable evidence features/i }),
+    ).not.toBeInTheDocument()
   })
 })

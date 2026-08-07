@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from app.main import create_app
+from app.main import DEFAULT_MANIFEST_PATH, create_app
 
 
 def _write_manifest(
@@ -58,9 +58,18 @@ def test_sources_enable_approved_snapshot_with_matching_checksum(tmp_path: Path)
     response = client.get("/api/sources")
 
     assert response.status_code == 200
-    source = response.json()["sources"][0]
-    assert source["runtimeStatus"] == "enabled"
-    assert source["availableFeatures"] == ["general_mortality_context"]
+    assert response.json() == {
+        "sources": [
+            {
+                "id": "test-source",
+                "title": "Test source",
+                "publisher": "Official publisher",
+                "landingPageUrl": "https://example.test/source",
+                "downloadUrl": "https://example.test/source.csv",
+                "licence": "CC BY 4.0",
+            }
+        ]
+    }
 
 
 def test_sources_fail_closed_when_checksum_does_not_match(tmp_path: Path) -> None:
@@ -74,9 +83,7 @@ def test_sources_fail_closed_when_checksum_does_not_match(tmp_path: Path) -> Non
     response = client.get("/api/sources")
 
     assert response.status_code == 200
-    source = response.json()["sources"][0]
-    assert source["runtimeStatus"] == "checksum_mismatch"
-    assert source["availableFeatures"] == []
+    assert response.json() == {"sources": []}
 
 
 def test_sources_fail_closed_while_mentor_approval_is_pending(tmp_path: Path) -> None:
@@ -92,53 +99,34 @@ def test_sources_fail_closed_while_mentor_approval_is_pending(tmp_path: Path) ->
     response = client.get("/api/sources")
 
     assert response.status_code == 200
-    source = response.json()["sources"][0]
-    assert source["runtimeStatus"] == "pending_mentor_approval"
-    assert source["availableFeatures"] == []
+    assert response.json() == {"sources": []}
 
 
-def test_sources_inventory_lists_who_population_candidates_as_disabled() -> None:
+def test_sources_record_mentor_approved_who_sets_without_activating_missing_snapshots() -> None:
+    manifest = json.loads(DEFAULT_MANIFEST_PATH.read_text(encoding="utf-8"))
+    registered = {source["id"]: source for source in manifest}
     client = TestClient(create_app())
 
     response = client.get("/api/sources")
 
     assert response.status_code == 200
-    sources = {source["id"]: source for source in response.json()["sources"]}
-    expected = {
-        "who-tobacco-use-prevalence-candidate": {
-            "title": (
-                "Age-standardized prevalence of tobacco use among persons 15 years and older (%)"
-            ),
-            "landingPageUrl": "https://data.who.int/indicators/i/847662C/75DDA77",
-            "downloadUrl": (
-                "https://srhdpeuwpubsa.blob.core.windows.net/whdh/DATADOT/"
-                "INDICATOR/75DDA77_ALL_LATEST.csv"
-            ),
-        },
-        "who-alcohol-per-capita-consumption-candidate": {
-            "title": (
-                "Total alcohol per capita (>= 15 years of age) consumption (litres of pure alcohol)"
-            ),
-            "landingPageUrl": "https://data.who.int/indicators/i/EF38E6A/EE6F72A",
-            "downloadUrl": (
-                "https://srhdpeuwpubsa.blob.core.windows.net/whdh/DATADOT/"
-                "INDICATOR/EE6F72A_ALL_LATEST.csv"
-            ),
-        },
-    }
+    public_source_ids = {source["id"] for source in response.json()["sources"]}
+    for source_id in (
+        "who-global-health-estimates-candidate",
+        "who-steps-candidate",
+        "who-health-guidelines-candidate",
+    ):
+        assert registered[source_id]["approvalStatus"] == "approved"
+        assert registered[source_id]["snapshotPath"] is None
+        assert source_id not in public_source_ids
 
-    for source_id, urls in expected.items():
-        source = sources[source_id]
-        assert source["title"] == urls["title"]
-        assert source["publisher"] == "World Health Organization"
-        assert source["landingPageUrl"] == urls["landingPageUrl"]
-        assert source["downloadUrl"] == urls["downloadUrl"]
-        assert source["licence"] == "CC BY 4.0"
-        assert source["approvalStatus"] == "identified_not_snapshotted"
-        assert source["runtimeStatus"] == "disabled"
-        assert source["enabledFeatures"] == []
-        assert source["availableFeatures"] == []
-        assert source["dataAsOf"] is None
-        assert source["retrievedAt"] is None
-        assert source["sha256"] is None
-        assert source["snapshotPath"] is None
+
+def test_sources_public_api_omits_unsnapshotted_who_population_candidates() -> None:
+    client = TestClient(create_app())
+
+    response = client.get("/api/sources")
+
+    assert response.status_code == 200
+    assert [source["id"] for source in response.json()["sources"]] == [
+        "opendosm-death-sex-ethnic-2024"
+    ]

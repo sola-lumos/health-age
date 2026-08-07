@@ -13,26 +13,7 @@ describe('source registry API', () => {
     vi.unstubAllGlobals()
   })
 
-  it('preserves an unavailable registry status for the interface', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () =>
-        jsonResponse({
-          sources: [],
-          registryStatus: 'unavailable',
-          reason: 'The source registry is invalid.',
-        }),
-      ),
-    )
-
-    await expect(getSources()).resolves.toEqual({
-      sources: [],
-      registryStatus: 'unavailable',
-      reason: 'The source registry is invalid.',
-    })
-  })
-
-  it('returns the exact camelCase source registry contract', async () => {
+  it('returns the active source attribution contract', async () => {
     const response = {
       sources: [
         {
@@ -41,20 +22,11 @@ describe('source registry API', () => {
           publisher: 'Department of Statistics Malaysia',
           landingPageUrl:
             'https://open.dosm.gov.my/data-catalogue/deaths_sex_ethnic',
-          downloadUrl: null,
+          downloadUrl:
+            'https://storage.dosm.gov.my/demography/death_sex_ethnic.csv',
           licence: 'CC BY 4.0',
-          dataAsOf: '2024',
-          retrievedAt: '2026-08-02',
-          sha256: null,
-          enabledFeatures: ['general_mortality_context'],
-          approvalStatus: 'approved',
-          snapshotPath: null,
-          runtimeStatus: 'enabled',
-          availableFeatures: ['general_mortality_context'],
         },
       ],
-      registryStatus: 'available',
-      reason: null,
     }
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(response)))
 

@@ -83,22 +83,16 @@ def test_assessment_uses_the_requested_dataset_sex_for_population_context() -> N
     assert response.json()["population_context"]["value"] == 6.4
 
 
-def test_assessment_exposes_mentor_gated_features_as_unavailable() -> None:
+def test_assessment_does_not_expose_internal_feature_readiness() -> None:
     client = TestClient(create_app())
 
     response = client.post("/api/assessment", json=_assessment_payload())
 
     assert response.status_code == 200
-    unavailable = {item["id"]: item for item in response.json()["unavailable_features"]}
-    assert set(unavailable) == {
-        "age_sex_cause_context",
-        "lifestyle_evidence_rules",
-        "lifestyle_recommendations",
-    }
-    assert unavailable["age_sex_cause_context"]["source_ids"] == [
-        "who-global-health-estimates-candidate"
-    ]
-    assert "mentor" in unavailable["age_sex_cause_context"]["explanation"].lower()
+    body = response.json()
+    assert "unavailable_features" not in body
+    assert body["lifestyle_flags"] == []
+    assert body["recommendations"] == []
 
 
 def test_assessment_derives_only_reported_spending_behaviours() -> None:

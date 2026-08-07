@@ -21,6 +21,6 @@ A simple educational prototype for Malaysian adults aged 40–60. MAHA keeps pop
 
 The enabled OpenDOSM snapshot provides an all-age Malaysian crude death-rate context by dataset-compatible sex under CC BY 4.0. It is not a personal risk estimate or age-specific cause ranking.
 
-WHO cause-of-death, lifestyle-rule, and recommendation sources remain disabled until the mentor accepts their CC BY-NC-SA 3.0 IGO licence for this non-commercial student prototype. The app shows those unavailable states rather than inventing fallback claims.
+The mentor accepted the CC BY-NC-SA 3.0 IGO licence for the WHO cause-of-death, lifestyle-rule, and recommendation source sets. They remain inactive until verified snapshots and feature-specific rules or recommendation content are registered. The public journey omits those internal readiness states and never invents fallback health claims.
 
 Contributors start with [AGENTS.md](AGENTS.md) and then read the applicable product, architecture, UI, or dataset authority. Reviewers start with [localtesting.md](localtesting.md). The latest verified outcome is in [docs/verification/2026-08-02-local-prototype-review.md](docs/verification/2026-08-02-local-prototype-review.md).

@@ -49,10 +49,10 @@ A module should hide substantial behaviour behind a small interface. Tests and c
 | Assessment form | Draft validation and `AssessmentRequest` conversion | `frontend/src/features/assessment/assessmentForm.ts` keeps string drafts separate from the cross-tier request. `AboutYouScreen` owns fields, errors, and invalid-field focus. |
 | Savings and goal screen | Calculator result and goal composition | `SavingsCalculator` owns money drafts and API request state; `GoalForm` owns goal validation and browser-save status; `SavingsGoalScreen` composes them. Savings arithmetic remains backend-only. |
 | Feature screens | User events and renderable typed state | `frontend/src/features/` owns screen-specific presentation and local form state. Reusable presentation belongs in shared modules governed by `DESIGN.md`. |
-| HTTP access | `getSources`, `submitAssessment`, and `calculateSavings` | `frontend/src/services/api.ts` is the browser adapter at the `/api` seam. Keep transport errors inside this module. The backend health route remains an operational endpoint and is not requested by the public journey. |
+| HTTP access | `getSources`, `submitAssessment`, and `calculateSavings` | `frontend/src/services/api.ts` is the browser adapter at the `/api` seam. `getSources` returns active attribution fields only, never the internal registry inventory or readiness state. Keep transport errors inside this module. The backend health route remains an operational endpoint and is not requested by the public journey. |
 | Cross-tier data | JSON request and response shapes | Backend Pydantic models are authoritative. `frontend/src/types.ts` mirrors their JSON interface and changes in the same work item. |
-| Assessment | `AssessmentRequest → AssessmentResponse` | `backend/app/services/assessment.py` combines population context, gated observations, recommendations, and eligible savings behaviours without persistence. The source registry is supplied to it. |
-| Evidence registry | Source listing, feature availability, and verified snapshot lookup | `backend/app/services/source_registry.py` hides manifest parsing, approval, path safety, snapshot existence, and checksum verification. It fails closed. |
+| Assessment | `AssessmentRequest → AssessmentResponse` | `backend/app/services/assessment.py` combines population context, supported observations, recommendations, and eligible savings behaviours without persistence. Internal feature-readiness records are not part of the public response. The source registry is supplied to it. |
+| Evidence registry | Active attribution listing, internal feature availability, and verified snapshot lookup | `backend/app/services/source_registry.py` hides manifest parsing, approval, path safety, snapshot existence, checksum verification, and inactive inventory entries. It fails closed. |
 | Mortality context | Registry plus dataset sex to `PopulationContext` | `backend/app/services/mortality.py` owns snapshot parsing and visible limitations. Parsing details remain internal. |
 | Savings | `SavingsRequest → SavingsResponse` | `backend/app/services/savings.py` is a pure in-process module using decimal arithmetic and half-up cent rounding. It needs no adapter. |
 | Goal persistence | Load and save `ActiveGoalV1` | `frontend/src/services/goalStorage.ts` owns version and required-core-field validation plus failure recovery. Browser `Storage` and injected test storage are the two adapters at this seam. |
@@ -79,7 +79,7 @@ Strict backend models continue to reject extra fields. Do not add compatibility 
 - Runtime requests never scrape websites or call third-party data providers.
 - The source registry resolves an approved feature to a verified local snapshot.
 - Registered paths must remain inside `backend/datasets/`.
-- Missing, unapproved, corrupt, incompatible, or checksum-mismatched evidence produces structured unavailability.
+- Missing, unapproved, corrupt, incompatible, or checksum-mismatched evidence fails closed. Population context may return a structured unavailable state; unsupported observations and recommendations are omitted.
 - Assessment modules receive the registry; they do not open arbitrary source paths or invent fallbacks.
 - Snapshot parsing and schema validation remain inside the data-specific module.
 

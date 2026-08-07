@@ -45,7 +45,14 @@ class SourcePublic(SourceManifestEntry):
     available_features: list[str] = Field(alias="availableFeatures")
 
 
+class SourceAttribution(StrictModel):
+    id: str
+    title: str
+    publisher: str
+    landing_page_url: HttpUrl | None = Field(alias="landingPageUrl")
+    download_url: HttpUrl | None = Field(alias="downloadUrl")
+    licence: str
+
+
 class SourcesResponse(StrictModel):
-    sources: list[SourcePublic]
-    registry_status: str = Field(alias="registryStatus")
-    reason: str | None = None
+    sources: list[SourceAttribution]

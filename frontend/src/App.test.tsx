@@ -18,22 +18,6 @@ const assessmentResponse = {
   },
   lifestyle_flags: [],
   recommendations: [],
-  unavailable_features: [
-    {
-      id: 'lifestyle_evidence_rules',
-      title: 'Lifestyle evidence rules',
-      explanation:
-        'Lifestyle flags remain unavailable until the candidate evidence is accepted.',
-      source_ids: ['who-steps-candidate'],
-    },
-    {
-      id: 'lifestyle-recommendations',
-      title: 'Lifestyle recommendations awaiting approval',
-      explanation:
-        'Mentor approval is required before the candidate evidence source can be enabled.',
-      source_ids: ['who-guideline-candidate'],
-    },
-  ],
   eligible_savings_behaviours: ['sugary_drinks'],
 }
 
@@ -57,18 +41,8 @@ const sourcesResponse = {
         'https://open.dosm.gov.my/data-catalogue/deaths_sex_ethnic',
       downloadUrl: 'https://storage.dosm.gov.my/demography/death_sex_ethnic.csv',
       licence: 'CC BY 4.0',
-      dataAsOf: '2024',
-      retrievedAt: '2026-08-02',
-      sha256: '3e797f3257057678a59f1dc1cce0dcec4d0f4579030a88aee019b3b9b8e90dde',
-      enabledFeatures: ['general_mortality_context'],
-      approvalStatus: 'approved',
-      snapshotPath: 'raw/death_sex_ethnic_2024.csv',
-      runtimeStatus: 'enabled',
-      availableFeatures: ['general_mortality_context'],
     },
   ],
-  registryStatus: 'available',
-  reason: null,
 }
 
 let currentAssessmentResponse = assessmentResponse
@@ -225,7 +199,7 @@ describe('public journey', () => {
     )
   })
 
-  it('separates gated evidence, calculates additional investment, and saves one goal', async () => {
+  it('omits internal readiness, calculates additional investment, and saves one goal', async () => {
     const user = userEvent.setup()
     render(<App />)
 
@@ -262,9 +236,12 @@ describe('public journey', () => {
     expect(screen.getByText('Malaysian mortality context')).toBeInTheDocument()
     expect(screen.getByText('Lifestyle observations')).toBeInTheDocument()
     expect(
-      screen.getByText(/lifestyle flags remain disabled until the mentor accepts/i),
+      screen.getByText(/no evidence-supported lifestyle observations are available/i),
     ).toBeInTheDocument()
-    expect(screen.queryByText(/maintenance guidance:/i)).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: /unavailable evidence features/i }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText(/mentor/i)).not.toBeInTheDocument()
     expect(
       screen.getByText(/filters to the selected dataset sex and the overall row/i),
     ).toBeInTheDocument()
@@ -278,11 +255,8 @@ describe('public journey', () => {
       'https://open.dosm.gov.my/data-catalogue/deaths_sex_ethnic',
     )
     expect(screen.getAllByRole('link', { name: 'View source' })).toHaveLength(1)
-    expect(
-      screen.getByText('Lifestyle recommendations awaiting approval'),
-    ).toBeInTheDocument()
-
     await user.click(screen.getByRole('button', { name: /choose my first action/i }))
+    expect(screen.getByText('No recommendation available')).toBeInTheDocument()
     expect(
       await screen.findByText(/no health recommendation is enabled/i),
     ).toBeInTheDocument()

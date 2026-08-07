@@ -8,6 +8,7 @@ from pydantic import TypeAdapter, ValidationError
 from app.models.source import (
     ApprovalStatus,
     RuntimeStatus,
+    SourceAttribution,
     SourceManifestEntry,
     SourcePublic,
     SourcesResponse,
@@ -39,11 +40,19 @@ class SourceRegistry:
             self.error = "The source registry is invalid."
 
     def sources_response(self) -> SourcesResponse:
-        views = [self._public_view(entry) for entry in self.entries]
         return SourcesResponse(
-            sources=views,
-            registryStatus="available" if self.error is None else "unavailable",
-            reason=self.error,
+            sources=[
+                SourceAttribution(
+                    id=entry.id,
+                    title=entry.title,
+                    publisher=entry.publisher,
+                    landingPageUrl=entry.landing_page_url,
+                    downloadUrl=entry.download_url,
+                    licence=entry.licence,
+                )
+                for entry in self.entries
+                if self._runtime_status(entry) == RuntimeStatus.ENABLED
+            ]
         )
 
     def feature_availability(self, feature: str) -> FeatureAvailability:

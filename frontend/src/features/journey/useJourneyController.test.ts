@@ -45,7 +45,6 @@ const assessment: AssessmentResponse = {
   },
   lifestyle_flags: [],
   recommendations: [],
-  unavailable_features: [],
   eligible_savings_behaviours: ['sugary_drinks'],
 }
 
@@ -65,8 +64,6 @@ describe('MAHA journey controller', () => {
   beforeEach(() => {
     api.getSources.mockResolvedValue({
       sources: [],
-      registryStatus: 'available',
-      reason: null,
     })
     api.submitAssessment.mockResolvedValue(assessment)
     goalStorage.loadActiveGoal.mockReturnValue({ status: 'empty' })

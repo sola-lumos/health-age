@@ -13,7 +13,7 @@ Prerequisites: `uv`, Python 3.12+, Node.js 20.19+, and npm.
 | Frontend | `http://127.0.0.1:5173` | Five-screen user journey |
 | Backend health check | `http://127.0.0.1:8000/api/health` | Confirms the API is running |
 | Backend API documentation | `http://127.0.0.1:8000/docs` | Inspect and exercise API contracts |
-| Data-source registry | `http://127.0.0.1:8000/api/sources` | Review source, licence, version, and feature status |
+| Active source attribution | `http://127.0.0.1:8000/api/sources` | Review attribution returned for evidence currently shown in MAHA |
 
 ## First-time setup
 
@@ -65,7 +65,7 @@ Expected review path:
 1. Complete age, sex, and five lifestyle areas.
 2. Confirm missing or invalid answers show inline validation.
 3. Confirm the checksum-verified OpenDOSM all-age mortality context appears separately from lifestyle information.
-4. Confirm age-and-sex causes, lifestyle flags, and recommendations remain visibly unavailable while their WHO licences await mentor approval.
+4. Confirm unsupported age-and-sex causes, lifestyle observations, and recommendations are omitted without showing internal source-readiness cards.
 5. Choose a separate spending-linked behaviour reported in the assessment.
 6. Enter current, target, and replacement weekly amounts.
 7. Verify gross, replacement, and net weekly, monthly, and annual figures.
