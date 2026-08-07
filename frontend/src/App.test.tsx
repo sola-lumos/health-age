@@ -130,7 +130,7 @@ describe('public journey', () => {
     )
   })
 
-  it('explains why every required assessment answer is requested', async () => {
+  it('keeps the assessment form free of explanatory helper paragraphs', async () => {
     const user = userEvent.setup()
     render(<App />)
 
@@ -141,30 +141,18 @@ describe('public journey', () => {
       ).toHaveFocus()
     })
 
-    const fields = [
-      ['Age', /confirm this prototype's 40 to 60 audience/i],
-      [
-        'Sex category used by the dataset',
-        /select the matching female or male series/i,
-      ],
-      ['Tobacco use status', /tobacco spending calculation/i],
-      ['Days with alcohol in a usual week', /alcohol spending calculation/i],
-      [
-        'Days with physical activity in a usual week',
-        /future evidence-linked guidance/i,
-      ],
-      [
-        'Fruit and vegetable servings on a usual day',
-        /future evidence-linked guidance/i,
-      ],
-      [
-        'Days with sugary drinks in a usual week',
-        /sugary-drink spending calculation/i,
-      ],
-    ] as const
+    expect(screen.queryByText(/why requested:/i)).not.toBeInTheDocument()
 
-    for (const [label, description] of fields) {
-      expect(screen.getByLabelText(label)).toHaveAccessibleDescription(description)
+    for (const label of [
+      'Age',
+      'Sex category used by the dataset',
+      'Tobacco use status',
+      'Days with alcohol in a usual week',
+      'Days with physical activity in a usual week',
+      'Fruit and vegetable servings on a usual day',
+      'Days with sugary drinks in a usual week',
+    ]) {
+      expect(screen.getByLabelText(label)).not.toHaveAttribute('aria-describedby')
     }
   })
 

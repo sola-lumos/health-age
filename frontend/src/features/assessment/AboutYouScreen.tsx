@@ -70,7 +70,6 @@ export function AboutYouScreen({
             <Field
               label={messages.assessment.age}
               htmlFor="age"
-              hint={messages.assessment.ageHint}
               error={errors.age}
             >
               <input
@@ -82,14 +81,13 @@ export function AboutYouScreen({
                 max="60"
                 value={draft.age}
                 onChange={(event) => update('age', event.target.value)}
-                aria-describedby={describedBy('age', true, Boolean(errors.age))}
+                aria-describedby={describedBy('age', false, Boolean(errors.age))}
                 aria-invalid={Boolean(errors.age)}
               />
             </Field>
             <Field
               label={messages.assessment.sex}
               htmlFor="dataset-sex"
-              hint={messages.assessment.sexHint}
               error={errors.datasetSex}
             >
               <select
@@ -99,7 +97,7 @@ export function AboutYouScreen({
                 onChange={(event) => update('datasetSex', event.target.value)}
                 aria-describedby={describedBy(
                   'dataset-sex',
-                  true,
+                  false,
                   Boolean(errors.datasetSex),
                 )}
                 aria-invalid={Boolean(errors.datasetSex)}
@@ -117,7 +115,6 @@ export function AboutYouScreen({
           <Field
             label={messages.assessment.tobacco}
             htmlFor="tobacco-use"
-            hint={messages.assessment.tobaccoHint}
             error={errors.tobaccoUse}
           >
             <select
@@ -127,7 +124,7 @@ export function AboutYouScreen({
               onChange={(event) => update('tobaccoUse', event.target.value)}
               aria-describedby={describedBy(
                 'tobacco-use',
-                true,
+                false,
                 Boolean(errors.tobaccoUse),
               )}
               aria-invalid={Boolean(errors.tobaccoUse)}
@@ -143,7 +140,6 @@ export function AboutYouScreen({
             <FrequencyField
               id="alcohol-days"
               label={messages.assessment.alcoholDays}
-              hint={messages.assessment.alcoholDaysHint}
               value={draft.alcoholDaysPerWeek}
               error={errors.alcoholDaysPerWeek}
               onChange={(value) => update('alcoholDaysPerWeek', value)}
@@ -151,7 +147,6 @@ export function AboutYouScreen({
             <FrequencyField
               id="activity-days"
               label={messages.assessment.physicalActivityDays}
-              hint={messages.assessment.physicalActivityDaysHint}
               value={draft.physicalActivityDaysPerWeek}
               error={errors.physicalActivityDaysPerWeek}
               onChange={(value) => update('physicalActivityDaysPerWeek', value)}
@@ -159,7 +154,6 @@ export function AboutYouScreen({
             <Field
               label={messages.assessment.fruitVegetableServings}
               htmlFor="fruit-vegetable-servings"
-              hint={messages.assessment.fruitVegetableServingsHint}
               error={errors.fruitVegetableServingsPerDay}
             >
               <input
@@ -176,7 +170,7 @@ export function AboutYouScreen({
                 }
                 aria-describedby={describedBy(
                   'fruit-vegetable-servings',
-                  true,
+                  false,
                   Boolean(errors.fruitVegetableServingsPerDay),
                 )}
                 aria-invalid={Boolean(errors.fruitVegetableServingsPerDay)}
@@ -185,7 +179,6 @@ export function AboutYouScreen({
             <FrequencyField
               id="sugary-drink-days"
               label={messages.assessment.sugaryDrinkDays}
-              hint={messages.assessment.sugaryDrinkDaysHint}
               value={draft.sugaryDrinkDaysPerWeek}
               error={errors.sugaryDrinkDaysPerWeek}
               onChange={(value) => update('sugaryDrinkDaysPerWeek', value)}
@@ -204,7 +197,6 @@ export function AboutYouScreen({
 interface FrequencyFieldProps {
   id: string
   label: string
-  hint: string
   value: string
   error?: string
   onChange: (value: string) => void
@@ -213,18 +205,12 @@ interface FrequencyFieldProps {
 function FrequencyField({
   id,
   label,
-  hint,
   value,
   error,
   onChange,
 }: FrequencyFieldProps) {
   return (
-    <Field
-      label={label}
-      htmlFor={id}
-      hint={hint}
-      error={error}
-    >
+    <Field label={label} htmlFor={id} error={error}>
       <input
         id={id}
         name={id}
@@ -235,7 +221,7 @@ function FrequencyField({
         step="1"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        aria-describedby={describedBy(id, true, Boolean(error))}
+        aria-describedby={describedBy(id, false, Boolean(error))}
         aria-invalid={Boolean(error)}
       />
     </Field>

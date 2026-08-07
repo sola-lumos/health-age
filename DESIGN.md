@@ -104,8 +104,9 @@ keeps the current five-step text and accessible progressbar values.
 ### Fields and forms
 
 Inputs and selects use a paper surface, one-pixel quiet border, `8px` radius, and at least `48px`
-height. Labels, hints, and errors remain programmatically connected. Invalid fields use the semantic
-error family and the first invalid assessment field receives focus.
+height. Assessment fields do not show explanatory helper paragraphs; validation errors appear when
+needed and remain programmatically connected. Invalid fields use the semantic error family and the
+first invalid assessment field receives focus.
 
 ### Panels, cards, and choices
 

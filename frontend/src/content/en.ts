@@ -40,31 +40,17 @@ export const messages = {
     demographics: 'About you',
     lifestyle: 'Five lifestyle areas',
     age: 'Age',
-    ageHint:
-      "Why requested: used only to confirm this prototype's 40 to 60 audience.",
     sex: 'Sex category used by the dataset',
-    sexHint:
-      'Why requested: used only to select the matching female or male series in the mortality dataset.',
     female: 'Female',
     male: 'Male',
     tobacco: 'Tobacco use status',
-    tobaccoHint:
-      'Why requested: used only to decide whether a tobacco spending calculation can be offered while lifestyle evidence is mentor-gated.',
     tobaccoNever: 'Never used',
     tobaccoFormer: 'Former use',
     tobaccoCurrent: 'Current use',
     alcoholDays: 'Days with alcohol in a usual week',
-    alcoholDaysHint:
-      'Why requested: used only to decide whether an alcohol spending calculation can be offered. Enter 0 to 7.',
     physicalActivityDays: 'Days with physical activity in a usual week',
-    physicalActivityDaysHint:
-      'Why requested: collected for future evidence-linked guidance; it produces no flag while evidence is mentor-gated. Enter 0 to 7.',
     fruitVegetableServings: 'Fruit and vegetable servings on a usual day',
-    fruitVegetableServingsHint:
-      'Why requested: collected for future evidence-linked guidance; it produces no flag while evidence is mentor-gated. Enter 0 to 20; decimals are accepted.',
     sugaryDrinkDays: 'Days with sugary drinks in a usual week',
-    sugaryDrinkDaysHint:
-      'Why requested: used only to decide whether a sugary-drink spending calculation can be offered. Enter 0 to 7.',
     submit: 'Review my context',
     ageError: 'Enter an age from 40 to 60.',
     sexError: 'Select the sex category used by the dataset.',
