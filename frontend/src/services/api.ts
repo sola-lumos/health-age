@@ -1,7 +1,6 @@
 import type {
   AssessmentRequest,
   AssessmentResponse,
-  HealthResponse,
   SavingsRequest,
   SavingsResponse,
   SourceRegistryResponse,
@@ -44,10 +43,6 @@ async function requestJson<T>(
   }
 
   return (await response.json()) as T
-}
-
-export function getHealth(): Promise<HealthResponse> {
-  return requestJson<HealthResponse>('/api/health')
 }
 
 export function getSources(): Promise<SourceRegistryResponse> {

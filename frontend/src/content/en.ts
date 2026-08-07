@@ -7,6 +7,10 @@ export const messages = {
     loading: 'Loading…',
     required: 'This field is required.',
     evidence: 'Evidence sources',
+    dataSource: 'Data source',
+    dataSources: 'Data sources',
+    viewSource: 'View source',
+    sourceAttributionUnavailable: 'Attribution unavailable.',
     notDiagnosis:
       'Educational population context and lifestyle awareness only — not a diagnosis or personal disease probability.',
   },
@@ -27,25 +31,6 @@ export const messages = {
     start: 'Start assessment',
     activeGoalTitle: 'Active goal on this device',
     viewGoal: 'View saved goal',
-    methodsTitle: 'Method, sources and licences',
-    methodsCopy:
-      'MAHA uses verified local snapshots. A public source is not available in the app until it is imported, checked, and mapped to a feature.',
-    sourceAvailable: 'Available in MAHA',
-    sourceAvailableDetail: 'Verified local snapshot in use.',
-    sourceIdentified: 'Source identified — not imported',
-    sourceIdentifiedDetail:
-      'Openly licensed source; local snapshot and feature mapping not added.',
-    sourceLicenceReview: 'Licence review required',
-    sourceLicenceReviewDetail:
-      'Licence acceptance and a verified local snapshot are required.',
-    sourceRejected: 'Not approved for MAHA',
-    sourceRejectedDetail: 'This source is not approved for use in MAHA.',
-    sourceUnavailable: 'Temporarily unavailable',
-    sourceUnavailableDetail:
-      'The registered local snapshot is missing or did not pass verification.',
-    viewOfficialSource: 'View official source',
-    sourcesUnavailable:
-      'Source details are unavailable while the backend is offline.',
   },
   assessment: {
     eyebrow: 'Step 2 of 5',

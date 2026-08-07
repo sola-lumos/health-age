@@ -22,9 +22,6 @@ export default function App() {
           onStart={journey.start}
           onViewGoal={journey.viewGoal}
           activeGoal={journey.activeGoal}
-          sourceStatus={journey.sourceStatus}
-          sources={journey.sources}
-          health={journey.health}
         />
       )
     }

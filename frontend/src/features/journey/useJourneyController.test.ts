@@ -8,7 +8,6 @@ import type {
 import { useJourneyController } from './useJourneyController'
 
 const api = vi.hoisted(() => ({
-  getHealth: vi.fn(),
   getSources: vi.fn(),
   submitAssessment: vi.fn(),
 }))
@@ -64,7 +63,6 @@ const savedGoal: ActiveGoalV1 = {
 
 describe('MAHA journey controller', () => {
   beforeEach(() => {
-    api.getHealth.mockResolvedValue({ status: 'ok', version: '0.1.0' })
     api.getSources.mockResolvedValue({
       sources: [],
       registryStatus: 'available',

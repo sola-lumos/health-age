@@ -62,10 +62,6 @@ export function HealthContextScreen({
               <p className="card-kicker">Feature unavailable</p>
               <h3>{context.title}</h3>
               <p>{context.reason ?? context.summary}</p>
-              <SourceReferences
-                sourceIds={context.source_id ? [context.source_id] : undefined}
-                sources={sources}
-              />
             </article>
           )}
         </section>
@@ -112,7 +108,6 @@ export function HealthContextScreen({
               <article className="notice notice-warning" key={feature.id}>
                 <h3>{feature.title}</h3>
                 <p>{feature.explanation}</p>
-                <SourceReferences sourceIds={feature.source_ids} sources={sources} />
               </article>
             ))}
           </div>

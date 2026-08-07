@@ -56,7 +56,7 @@ The primary journey remains deliberately small:
 
 | Step | Screen | Responsibility |
 | --- | --- | --- |
-| 1 | Welcome | Explain the value, limitations, evidence method, and any locally saved goal. |
+| 1 | Welcome | Explain the value, limitations, and any locally saved goal. |
 | 2 | About you | Collect and validate the approved demographic and lifestyle inputs, with a reason for every field. |
 | 3 | Health context | Present population context separately from lifestyle observations and show neutral unavailable states for gated evidence. |
 | 4 | Choose action | Present enabled recommendations and a separate eligible savings behaviour. |
@@ -70,6 +70,8 @@ Every screen must handle its relevant loading, invalid, unavailable, empty, retr
 
 - Population mortality context and reported lifestyle information are separate outputs.
 - Every health or population statement must identify its approved evidence source and limitation.
+- Show source attribution beside the health or population statement it supports; do not expose the
+  internal source registry or service diagnostics in the public journey.
 - Show all enabled lifestyle observations separately; do not combine or rank them.
 - The user chooses one practical first action from the enabled recommendations.
 - Sugary-drink frequency may enable a spending scenario, but it does not receive a health threshold without an approved source.

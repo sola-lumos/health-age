@@ -87,18 +87,20 @@ Playwright CLI exercised the Vite frontend and FastAPI backend through the live 
 - The pre-existing project-local AgilePlace documentation and tooling changes were preserved and
   excluded from this implementation's staging scope.
 
-## Source disclosure clarification
+## Public source presentation
 
-The source list now presents user-facing availability instead of raw registry states. Public access
-is shown as `View official source`; runtime readiness is shown separately as `Available in MAHA`,
-`Source identified — not imported`, `Licence review required`, `Not approved for MAHA`, or
-`Temporarily unavailable` with a short reason.
+The full source registry and API version are excluded from the public welcome screen. The frontend
+also no longer requests or stores API health data solely for that diagnostic display. Source
+registry data remains available to evidence screens, which show the compact pattern
+`Data source: Publisher · Licence · View source` beside an actual displayed result. Candidate
+sources are not listed in unavailable-state cards. If source metadata cannot be loaded, the UI
+shows `Attribution unavailable.` without exposing an internal registry identifier.
 
 Fresh verification after this change:
 
 ```text
 npm test
-10 test files passed; 31 tests passed
+11 test files passed; 33 tests passed
 
 npm run typecheck
 passed
@@ -119,6 +121,7 @@ uv run pytest
 39 tests passed
 ```
 
-Playwright expanded the live source disclosure at `390 × 844` and `1440 × 1000`. At both widths,
-document width equalled viewport width. All six registered sources showed their expected public
-access and MAHA availability wording. The browser console reported zero errors and zero warnings.
+Playwright confirmed that the welcome screen has no source registry or API diagnostic panel. At
+`390 × 844`, document width equalled viewport width. The health-context screen contained one
+`View source` link for the OpenDOSM dataset supporting the displayed mortality result and zero
+candidate-source links. The browser console reported zero errors and zero warnings.

@@ -122,11 +122,6 @@ export interface SourceRegistryResponse {
   reason: string | null
 }
 
-export interface HealthResponse {
-  status: string
-  version: string
-}
-
 export interface AssessmentDraft {
   age: string
   datasetSex: '' | DatasetSex

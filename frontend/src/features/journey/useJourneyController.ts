@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { messages } from '../../content/en'
 import {
-  getHealth,
   getSources,
   submitAssessment as submitAssessmentRequest,
 } from '../../services/api'
@@ -11,7 +10,6 @@ import type {
   AssessmentDraft,
   AssessmentRequest,
   AssessmentResponse,
-  HealthResponse,
   SavingsBehaviourId,
   SourceEntry,
 } from '../../types'
@@ -57,25 +55,15 @@ export function useJourneyController() {
     useState<SavingsBehaviourId>()
   const [activeGoal, setActiveGoal] = useState<ActiveGoalV1>()
   const [sources, setSources] = useState<SourceEntry[]>([])
-  const [sourceStatus, setSourceStatus] = useState<
-    'loading' | 'loaded' | 'unavailable'
-  >('loading')
-  const [health, setHealth] = useState<HealthResponse>()
   const assessmentRequestId = useRef(0)
 
   useEffect(() => {
     const stored = loadActiveGoal()
     if (stored.status === 'loaded') setActiveGoal(stored.goal)
 
-    void getHealth().then(setHealth).catch(() => undefined)
     void getSources()
-      .then((response) => {
-        setSources(response.sources)
-        setSourceStatus(
-          response.registryStatus === 'available' ? 'loaded' : 'unavailable',
-        )
-      })
-      .catch(() => setSourceStatus('unavailable'))
+      .then((response) => setSources(response.sources))
+      .catch(() => undefined)
   }, [])
 
   const selectedRecommendation = useMemo(
@@ -161,8 +149,6 @@ export function useJourneyController() {
     selectedBehaviour,
     activeGoal,
     sources,
-    sourceStatus,
-    health,
     canGoBack: screen !== 'welcome',
     start,
     submitAssessment,

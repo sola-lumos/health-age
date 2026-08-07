@@ -87,9 +87,6 @@ describe('public journey', () => {
       'fetch',
       vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
         const path = typeof input === 'string' ? input : input.toString()
-        if (path === '/api/health') {
-          return jsonResponse({ status: 'ok', version: '0.1.0' })
-        }
         if (path === '/api/sources') {
           return jsonResponse(sourcesResponse)
         }
@@ -284,11 +281,15 @@ describe('public journey', () => {
       screen.getByText(/filters to the selected dataset sex and the overall row/i),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: /annual deaths by sex and ethnicity/i }),
+      screen.getByText('Department of Statistics Malaysia · CC BY 4.0'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'View source' }),
     ).toHaveAttribute(
       'href',
       'https://open.dosm.gov.my/data-catalogue/deaths_sex_ethnic',
     )
+    expect(screen.getAllByRole('link', { name: 'View source' })).toHaveLength(1)
     expect(
       screen.getByText('Lifestyle recommendations awaiting approval'),
     ).toBeInTheDocument()
