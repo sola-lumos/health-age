@@ -1,5 +1,6 @@
 export const messages = {
-  appName: 'Middle-Age Health Action',
+  appName: 'MAHA',
+  appNameExpanded: 'Middle Age Health Action',
   common: {
     back: 'Back',
     retry: 'Retry',
@@ -111,6 +112,13 @@ export const messages = {
     eyebrow: 'Step 5 of 5',
     title: 'See what this change could mean',
     directSavings: 'Direct behaviour savings',
+    projectionLabel: 'Financial projection',
+    forBehaviour: 'For',
+    resultLabel: 'Calculation result',
+    tableLabel: 'Savings projection',
+    periodsTitle: 'Weekly, monthly and annual',
+    emptyResult: 'Your calculation will appear here.',
+    period: 'Period',
     current: 'Current weekly spending',
     target: 'Target weekly spending',
     replacement: 'Healthier replacement cost each week',
@@ -137,6 +145,8 @@ export const messages = {
   },
   goal: {
     title: 'One active goal',
+    spendingTargetSuffix: 'spending target',
+    storageEyebrow: 'Stored on this browser',
     action: 'Goal focus',
     weeklyTarget: 'Weekly behavioural target',
     weeklyTargetPlaceholder: 'Example: choose water on 3 weekdays',
@@ -151,6 +161,7 @@ export const messages = {
     weeklyTargetError: 'Describe a weekly behavioural target.',
     targetDateError: 'Choose a target date.',
     existing: 'Currently saved goal',
+    targetDateDisplay: 'Target date',
   },
   behaviours: {
     tobacco_products: 'Tobacco products',

@@ -104,6 +104,13 @@ describe('public journey', () => {
     )
   })
 
+  it('presents the approved MAHA brand at first use', () => {
+    render(<App />)
+
+    expect(screen.getByText('MAHA')).toBeInTheDocument()
+    expect(screen.getByText('Middle Age Health Action')).toBeInTheDocument()
+  })
+
   it('keeps invalid assessment answers on screen with field-level feedback', async () => {
     const user = userEvent.setup()
     render(<App />)

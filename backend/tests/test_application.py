@@ -18,12 +18,12 @@ def test_api_responses_include_request_and_security_metadata() -> None:
 
 def test_production_app_serves_the_compiled_frontend(tmp_path: Path) -> None:
     (tmp_path / "index.html").write_text(
-        "<!doctype html><title>Middle-Age Health Action</title>",
+        "<!doctype html><title>MAHA — Middle Age Health Action</title>",
         encoding="utf-8",
     )
 
     client = TestClient(create_app(frontend_dist_path=tmp_path))
 
     assert client.get("/").status_code == 200
-    assert "Middle-Age Health Action" in client.get("/").text
+    assert "MAHA — Middle Age Health Action" in client.get("/").text
     assert client.get("/api/health").json() == {"status": "ok", "version": "0.1.0"}

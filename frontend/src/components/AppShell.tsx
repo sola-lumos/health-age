@@ -17,7 +17,10 @@ export function AppShell({ step, onBack, children }: AppShellProps) {
           <span className="brand-mark" aria-hidden="true">
             M
           </span>
-          <span>{messages.appName}</span>
+          <span className="brand-copy">
+            <strong>{messages.appName}</strong>
+            <span>{messages.appNameExpanded}</span>
+          </span>
         </a>
         <span className="audience-pill">Malaysia · Age 40–60</span>
       </header>

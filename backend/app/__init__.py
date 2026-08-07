@@ -1,1 +1,1 @@
-"""Middle-Age Health Action backend package."""
+"""MAHA — Middle Age Health Action backend package."""

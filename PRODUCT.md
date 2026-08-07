@@ -1,8 +1,8 @@
-# Middle-Age Health Action Product Contract
+# MAHA — Middle Age Health Action Product Contract
 
 Status: current teammate-facing product authority
 
-Last updated: 2026-08-02
+Last updated: 2026-08-08
 
 ## Purpose and authority
 
@@ -21,7 +21,7 @@ Do not put implementation diary entries, temporary plans, or dated test counts i
 
 ## Product outcome
 
-The application helps Malaysian adults aged 40–60 turn one health-aware choice into a concrete direct-spending projection. It is a simple educational awareness tool, not a clinical assessment or financial investment product.
+MAHA — Middle Age Health Action helps Malaysian adults aged 40–60 turn one health-aware choice into a concrete direct-spending projection. It is a simple educational awareness tool, not a clinical assessment or financial investment product.
 
 ## Product invariants
 

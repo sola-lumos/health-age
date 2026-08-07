@@ -1,8 +1,8 @@
-# Middle-Age Health Action Architecture Contract
+# MAHA — Middle Age Health Action Architecture Contract
 
 Status: current teammate-facing technical authority
 
-Last updated: 2026-08-02
+Last updated: 2026-08-08
 
 ## Purpose and authority
 
@@ -45,8 +45,10 @@ A module should hide substantial behaviour behind a small interface. Tests and c
 
 | Module | Interface | Implementation and seam rules |
 | --- | --- | --- |
-| Client journey | Five screen states, transitions, and screen events | `frontend/src/App.tsx` coordinates the journey. Feature screens receive typed props. Domain calculations do not belong here. |
-| Feature screens | User events and renderable typed state | `frontend/src/features/` owns screen-specific validation and composition. Reusable presentation belongs in shared modules governed by `DESIGN.md`. |
+| Client journey | Five screen states, named transitions, and screen events | `frontend/src/features/journey/useJourneyController.ts` owns session coordination. `frontend/src/App.tsx` only selects screens and wires typed props. Domain calculations do not belong in either layer. |
+| Assessment form | Draft validation and `AssessmentRequest` conversion | `frontend/src/features/assessment/assessmentForm.ts` keeps string drafts separate from the cross-tier request. `AboutYouScreen` owns fields, errors, and invalid-field focus. |
+| Savings and goal screen | Calculator result and goal composition | `SavingsCalculator` owns money drafts and API request state; `GoalForm` owns goal validation and browser-save status; `SavingsGoalScreen` composes them. Savings arithmetic remains backend-only. |
+| Feature screens | User events and renderable typed state | `frontend/src/features/` owns screen-specific presentation and local form state. Reusable presentation belongs in shared modules governed by `DESIGN.md`. |
 | HTTP access | `getHealth`, `getSources`, `submitAssessment`, and `calculateSavings` | `frontend/src/services/api.ts` is the browser adapter at the `/api` seam. Keep transport errors inside this module. |
 | Cross-tier data | JSON request and response shapes | Backend Pydantic models are authoritative. `frontend/src/types.ts` mirrors their JSON interface and changes in the same work item. |
 | Assessment | `AssessmentRequest → AssessmentResponse` | `backend/app/services/assessment.py` combines population context, gated observations, recommendations, and eligible savings behaviours without persistence. The source registry is supplied to it. |

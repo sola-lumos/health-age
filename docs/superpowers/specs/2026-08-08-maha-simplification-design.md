@@ -2,7 +2,7 @@
 
 Date: 2026-08-08
 
-Status: approved design, pending implementation
+Status: approved and implemented on 2026-08-08
 
 This design refines the implemented baseline in
 `docs/superpowers/specs/2026-08-02-middle-age-health-action-design.md`. The five-screen product

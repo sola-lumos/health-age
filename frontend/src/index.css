@@ -2,27 +2,33 @@
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
-  color: #24350e;
-  background: #f5f7ed;
+  color: #003333;
+  background: #f7f9f3;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --ink: #24350e;
-  --ink-soft: #425527;
-  --muted: #53613e;
-  --lime: #c9f04b;
-  --lime-soft: #edf5d7;
-  --coral: #ff734d;
-  --coral-dark: #b43f20;
-  --cream: #fffef8;
+  --ink: #003333;
+  --ink-soft: #214b49;
+  --muted: #526766;
+  --brand: #99cc33;
+  --brand-soft: #eef6dc;
+  --canvas: #f7f9f3;
   --paper: #ffffff;
-  --line: #b9c59f;
-  --line-light: #dce4c9;
+  --line: rgba(0, 51, 51, 0.18);
+  --line-light: rgba(0, 51, 51, 0.1);
   --amber: #fff0c3;
   --amber-line: #b9751b;
   --error: #8d2518;
   --error-soft: #fff0ed;
   --success: #e0f2ba;
-  --shadow: 0 18px 50px rgba(36, 53, 14, 0.12);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-control: 8px;
+  --radius-container: 12px;
 }
 
 * {
@@ -39,9 +45,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 94% 2%, rgba(201, 240, 75, 0.46), transparent 24rem),
-    linear-gradient(155deg, #fffef8 0%, #f0f4e4 58%, #e4edcf 100%);
+  background: var(--canvas);
 }
 
 button,
@@ -66,7 +70,7 @@ a {
 
 ::selection {
   color: var(--ink);
-  background: var(--lime);
+  background: var(--brand);
 }
 
 :focus-visible {

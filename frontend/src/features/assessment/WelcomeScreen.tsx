@@ -25,21 +25,14 @@ export function WelcomeScreen({
   return (
     <section className="screen welcome-screen">
       <div className="hero-grid">
-        <div>
-          <p className="eyebrow">{messages.welcome.eyebrow}</p>
-          <h1 data-screen-heading tabIndex={-1}>
-            {messages.welcome.title}
-          </h1>
-          <p className="hero-copy">{messages.welcome.intro}</p>
-          <button className="primary-button" type="button" onClick={onStart}>
-            {messages.welcome.start} <span aria-hidden="true">→</span>
-          </button>
-        </div>
-        <aside className="hero-number" aria-label="Direct savings periods">
-          <span className="hero-number-label">Direct view</span>
-          <strong>1 · 12 · 52</strong>
-          <span>week · months · weeks</span>
-        </aside>
+        <p className="eyebrow">{messages.welcome.eyebrow}</p>
+        <h1 data-screen-heading tabIndex={-1}>
+          {messages.welcome.title}
+        </h1>
+        <p className="hero-copy">{messages.welcome.intro}</p>
+        <button className="primary-button" type="button" onClick={onStart}>
+          {messages.welcome.start} <span aria-hidden="true">→</span>
+        </button>
       </div>
 
       <div className="value-grid">
@@ -53,7 +46,7 @@ export function WelcomeScreen({
           <h2>{messages.welcome.lifestyleTitle}</h2>
           <p>{messages.welcome.lifestyleCopy}</p>
         </article>
-        <article className="value-card coral-card">
+        <article className="value-card">
           <span className="card-index">03</span>
           <h2>{messages.welcome.savingsTitle}</h2>
           <p>{messages.welcome.savingsCopy}</p>

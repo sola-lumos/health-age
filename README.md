@@ -1,6 +1,6 @@
-# Middle-Age Health Action
+# MAHA — Middle Age Health Action
 
-A simple educational prototype for Malaysian adults aged 40–60. It keeps population context, reported lifestyle information, direct behaviour savings, and one locally stored goal visibly separate.
+A simple educational prototype for Malaysian adults aged 40–60. MAHA keeps population context, reported lifestyle information, direct behaviour savings, and one locally stored goal visibly separate.
 
 ## Repository layout
 

@@ -24,7 +24,7 @@ def create_app(
     from app.services.source_registry import SourceRegistry
 
     application = FastAPI(
-        title="Middle-Age Health Action API",
+        title="MAHA — Middle Age Health Action API",
         version=APP_VERSION,
     )
     application.state.source_registry = SourceRegistry(

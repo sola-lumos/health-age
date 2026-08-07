@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { messages } from '../content/en'
 
 interface ErrorBoundaryState {
   hasError: boolean
@@ -22,7 +23,9 @@ export class ErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <main className="fatal-error">
-          <p className="eyebrow">Middle-Age Health Action</p>
+          <p className="eyebrow">
+            {messages.appName} — {messages.appNameExpanded}
+          </p>
           <h1>Something interrupted this page</h1>
           <p>Your assessment answers have not been stored.</p>
           <button type="button" onClick={() => window.location.reload()}>

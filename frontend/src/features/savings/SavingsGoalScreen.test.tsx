@@ -1,42 +1,38 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import type { ActiveGoalV1 } from '../../types'
 import { SavingsGoalScreen } from './SavingsGoalScreen'
 
-describe('goal persistence feedback', () => {
-  it('keeps the goal visible and reports when browser storage is unavailable', async () => {
-    const user = userEvent.setup()
-    const onGoalSaved = vi.fn()
-    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
-      throw new DOMException('Blocked', 'SecurityError')
-    })
+const existingGoal: ActiveGoalV1 = {
+  schema_version: 1,
+  saved_at: '2026-08-08T00:00:00.000Z',
+  action: {
+    id: 'sugary_drinks',
+    label: 'Sugary drinks spending target',
+    kind: 'savings_target',
+  },
+  weekly_target: 'Choose water on 3 weekdays',
+  target_date: '2026-09-01',
+}
 
+describe('savings and goal composition', () => {
+  it('keeps calculator, result, restored goal, and goal editor separate', () => {
     render(
       <SavingsGoalScreen
         behaviour="sugary_drinks"
-        onGoalSaved={onGoalSaved}
+        existingGoal={existingGoal}
+        onGoalSaved={vi.fn()}
       />,
     )
 
-    await user.type(
-      screen.getByLabelText('Weekly behavioural target'),
-      'Choose water on 3 weekdays',
-    )
-    await user.type(screen.getByLabelText('Target date'), '2026-09-01')
-    await user.click(screen.getByRole('button', { name: /save goal on this device/i }))
-
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      /could not be saved in this browser/i,
-    )
-    expect(onGoalSaved).toHaveBeenCalledWith(
-      expect.objectContaining({
-        action: expect.objectContaining({
-          id: 'sugary_drinks',
-          kind: 'savings_target',
-        }),
-        weekly_target: 'Choose water on 3 weekdays',
-        target_date: '2026-09-01',
-      }),
-    )
+    expect(
+      screen.getByRole('heading', { name: /direct behaviour savings/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: /weekly, monthly and annual/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/currently saved goal/i)).toBeInTheDocument()
+    expect(screen.getByDisplayValue('Choose water on 3 weekdays')).toBeVisible()
+    expect(screen.getByRole('button', { name: /save goal/i })).toBeEnabled()
   })
 })
