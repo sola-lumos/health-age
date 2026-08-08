@@ -66,3 +66,30 @@ export function calculateSavings(
     body: JSON.stringify(request),
   })
 }
+
+export interface PopulationTrends {
+  trend: {
+    female: TrendPoint[]
+    male: TrendPoint[]
+    both: TrendPoint[]
+  }
+  ethnicity2024: Record<string, number>
+  stats: {
+    female2024: TrendPoint | null
+    male2024: TrendPoint | null
+    female2000: TrendPoint | null
+    male2000: TrendPoint | null
+    dataSource: string
+    licence: string
+  }
+}
+
+export interface TrendPoint {
+  year: number
+  abs: number
+  rate: number
+}
+
+export function fetchPopulationTrends(): Promise<PopulationTrends> {
+  return requestJson<PopulationTrends>('/api/population-trends')
+}

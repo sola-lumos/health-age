@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { describedBy, Field } from '../../components/Field'
+import { Button, Input } from '../../components/ui'
 import { messages } from '../../content/en'
 import { saveActiveGoal } from '../../services/goalStorage'
 import type { ActiveGoalV1, SavingsResponse } from '../../types'
@@ -11,6 +11,22 @@ interface GoalFormProps {
   onGoalSaved: (goal: ActiveGoalV1) => void
 }
 
+type GoalField = 'weeklyTarget' | 'targetDate'
+
+function validateGoalField(
+  field: GoalField,
+  values: { weeklyTarget: string; targetDate: string },
+): string | undefined {
+  switch (field) {
+    case 'weeklyTarget':
+      return values.weeklyTarget.trim()
+        ? undefined
+        : messages.goal.weeklyTargetError
+    case 'targetDate':
+      return values.targetDate ? undefined : messages.goal.targetDateError
+  }
+}
+
 export function GoalForm({
   action,
   existingGoal,
@@ -20,24 +36,45 @@ export function GoalForm({
   const [weeklyTarget, setWeeklyTarget] = useState(
     existingGoal?.weekly_target ?? '',
   )
-  const [targetDate, setTargetDate] = useState(existingGoal?.target_date ?? '')
+  const [targetDate, setTargetDate] = useState(
+    existingGoal?.target_date ?? '',
+  )
   const [errors, setErrors] = useState<{
     weeklyTarget?: string
     targetDate?: string
   }>({})
+  const [touched, setTouched] = useState<
+    Partial<Record<GoalField, boolean>>
+  >({})
   const [saveMessage, setSaveMessage] = useState<{
     status: 'success' | 'error'
     text: string
   }>()
 
+  const getValues = () => ({ weeklyTarget, targetDate })
+
+  const handleBlur = (field: GoalField) => {
+    setTouched((current) => ({ ...current, [field]: true }))
+    const err = validateGoalField(field, getValues())
+    setErrors((current) => ({ ...current, [field]: err }))
+  }
+
+  // Only show errors for touched fields
+  const visibleErrors = {
+    weeklyTarget: touched.weeklyTarget ? errors.weeklyTarget : undefined,
+    targetDate: touched.targetDate ? errors.targetDate : undefined,
+  }
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
 
+    // Touch all
+    setTouched({ weeklyTarget: true, targetDate: true })
+
+    const vals = getValues()
     const nextErrors = {
-      weeklyTarget: weeklyTarget.trim()
-        ? undefined
-        : messages.goal.weeklyTargetError,
-      targetDate: targetDate ? undefined : messages.goal.targetDateError,
+      weeklyTarget: validateGoalField('weeklyTarget', vals),
+      targetDate: validateGoalField('targetDate', vals),
     }
     setErrors(nextErrors)
     if (nextErrors.weeklyTarget || nextErrors.targetDate) return
@@ -74,61 +111,39 @@ export function GoalForm({
           <span>{messages.goal.action}</span>
           <strong>{action.label}</strong>
         </div>
-        <Field
+        <Input
+          id="weekly-target"
           label={messages.goal.weeklyTarget}
-          htmlFor="weekly-target"
-          error={errors.weeklyTarget}
-        >
-          <input
-            id="weekly-target"
-            name="weekly-target"
-            type="text"
-            maxLength={160}
-            value={weeklyTarget}
-            placeholder={messages.goal.weeklyTargetPlaceholder}
-            onChange={(event) => {
-              setWeeklyTarget(event.target.value)
-              setErrors((current) => ({
-                ...current,
-                weeklyTarget: undefined,
-              }))
-            }}
-            aria-describedby={describedBy(
-              'weekly-target',
-              false,
-              Boolean(errors.weeklyTarget),
-            )}
-            aria-invalid={Boolean(errors.weeklyTarget)}
-          />
-        </Field>
-        <Field
+          type="text"
+          maxLength={160}
+          value={weeklyTarget}
+          placeholder={messages.goal.weeklyTargetPlaceholder}
+          onChange={(e) => {
+            setWeeklyTarget(e.target.value)
+            if (touched.weeklyTarget) {
+              setErrors((current) => ({ ...current, weeklyTarget: undefined }))
+            }
+          }}
+          onFieldBlur={() => handleBlur('weeklyTarget')}
+          error={visibleErrors.weeklyTarget}
+        />
+        <Input
+          id="target-date"
           label={messages.goal.targetDate}
-          htmlFor="target-date"
-          error={errors.targetDate}
-        >
-          <input
-            id="target-date"
-            name="target-date"
-            type="date"
-            value={targetDate}
-            onInput={(event) => {
-              setTargetDate(event.currentTarget.value)
-              setErrors((current) => ({
-                ...current,
-                targetDate: undefined,
-              }))
-            }}
-            aria-describedby={describedBy(
-              'target-date',
-              false,
-              Boolean(errors.targetDate),
-            )}
-            aria-invalid={Boolean(errors.targetDate)}
-          />
-        </Field>
-        <button className="primary-button full-button" type="submit">
+          type="date"
+          value={targetDate}
+          onInput={(e) => {
+            setTargetDate(e.currentTarget.value)
+            if (touched.targetDate) {
+              setErrors((current) => ({ ...current, targetDate: undefined }))
+            }
+          }}
+          onFieldBlur={() => handleBlur('targetDate')}
+          error={visibleErrors.targetDate}
+        />
+        <Button variant="primary" fullWidth type="submit">
           {messages.goal.save}
-        </button>
+        </Button>
         {saveMessage ? (
           <p
             className={`save-message ${saveMessage.status}`}

@@ -16,7 +16,7 @@ export const messages = {
   },
   welcome: {
     eyebrow: 'Health choices, made tangible',
-    title: 'Make one healthier choice feel financially real',
+    title: 'Middle Age Health Action Mentor',
     intro:
       'Review Malaysian population context, reflect on five lifestyle areas, and see what changing one spending habit could mean for your weekly budget.',
     populationTitle: 'Population context',
@@ -102,7 +102,7 @@ export const messages = {
     period: 'Period',
     current: 'Current weekly spending',
     target: 'Target weekly spending',
-    replacement: 'Healthier replacement cost each week',
+    replacement: 'Healthier replacement cost each week (optional)',
     moneyHint: 'RM amount, zero or more, with up to two decimal places.',
     calculate: 'Calculate direct savings',
     gross: 'Gross reduction',

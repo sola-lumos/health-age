@@ -26,28 +26,51 @@ export function validateAssessmentDraft(
   draft: AssessmentDraft,
 ): AssessmentFieldErrors {
   const errors: AssessmentFieldErrors = {}
-  if (!wholeNumberInRange(draft.age, 40, 60)) {
-    errors.age = messages.assessment.ageError
-  }
-  if (!draft.datasetSex) {
-    errors.datasetSex = messages.assessment.sexError
-  }
-  if (!draft.tobaccoUse) {
-    errors.tobaccoUse = messages.assessment.tobaccoError
-  }
-  for (const field of [
-    'alcoholDaysPerWeek',
-    'physicalActivityDaysPerWeek',
-    'sugaryDrinkDaysPerWeek',
-  ] as const) {
-    if (!wholeNumberInRange(draft[field], 0, 7)) {
-      errors[field] = messages.assessment.frequencyError
-    }
-  }
-  if (!numberInRange(draft.fruitVegetableServingsPerDay, 0, 20)) {
-    errors.fruitVegetableServingsPerDay = messages.assessment.servingsError
+  for (const field of ASSESSMENT_FIELDS) {
+    const err = validateAssessmentField(field, draft[field])
+    if (err) errors[field] = err
   }
   return errors
+}
+
+type AssessmentField = keyof AssessmentDraft
+const ASSESSMENT_FIELDS: AssessmentField[] = [
+  'age',
+  'datasetSex',
+  'tobaccoUse',
+  'alcoholDaysPerWeek',
+  'physicalActivityDaysPerWeek',
+  'fruitVegetableServingsPerDay',
+  'sugaryDrinkDaysPerWeek',
+]
+
+export function validateAssessmentField(
+  field: AssessmentField,
+  value: string,
+): string | undefined {
+  switch (field) {
+    case 'age':
+      if (!wholeNumberInRange(value, 40, 60))
+        return messages.assessment.ageError
+      break
+    case 'datasetSex':
+      if (!value) return messages.assessment.sexError
+      break
+    case 'tobaccoUse':
+      if (!value) return messages.assessment.tobaccoError
+      break
+    case 'alcoholDaysPerWeek':
+    case 'physicalActivityDaysPerWeek':
+    case 'sugaryDrinkDaysPerWeek':
+      if (!wholeNumberInRange(value, 0, 7))
+        return messages.assessment.frequencyError
+      break
+    case 'fruitVegetableServingsPerDay':
+      if (!numberInRange(value, 0, 20))
+        return messages.assessment.servingsError
+      break
+  }
+  return undefined
 }
 
 export function toAssessmentRequest(draft: AssessmentDraft): AssessmentRequest {

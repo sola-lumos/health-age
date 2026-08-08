@@ -140,7 +140,7 @@ describe('public journey', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: /make one healthier choice feel financially real/i,
+        name: /middle age health action mentor/i,
       }),
     ).toBeInTheDocument()
 
@@ -268,7 +268,7 @@ describe('public journey', () => {
     await user.type(screen.getByLabelText('Current weekly spending'), '20')
     await user.type(screen.getByLabelText('Target weekly spending'), '10')
     await user.type(
-      screen.getByLabelText('Healthier replacement cost each week'),
+      screen.getByLabelText('Healthier replacement cost each week (optional)'),
       '15',
     )
     await user.click(screen.getByRole('button', { name: /calculate direct savings/i }))

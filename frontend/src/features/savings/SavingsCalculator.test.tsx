@@ -26,7 +26,7 @@ async function enterMoney(
   await user.type(screen.getByLabelText('Current weekly spending'), current)
   await user.type(screen.getByLabelText('Target weekly spending'), target)
   await user.type(
-    screen.getByLabelText('Healthier replacement cost each week'),
+    screen.getByLabelText('Healthier replacement cost each week (optional)'),
     replacement,
   )
 }
@@ -54,7 +54,7 @@ describe('savings calculator', () => {
 
     expect(
       screen.getAllByText(/enter a valid RM amount with up to two decimal places/i),
-    ).toHaveLength(3)
+    ).toHaveLength(2)
     expect(calculateSavings).not.toHaveBeenCalled()
     expect(onCalculationChange).not.toHaveBeenCalled()
   })

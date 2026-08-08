@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { describedBy, Field } from '../../components/Field'
+import { Input, Select, Button, NoticeBar } from '../../components/ui'
 import { messages } from '../../content/en'
 import type { AssessmentDraft, AssessmentRequest } from '../../types'
 import {
   toAssessmentRequest,
   validateAssessmentDraft,
+  validateAssessmentField,
   type AssessmentFieldErrors,
 } from './assessmentForm'
 
@@ -18,6 +19,17 @@ interface AboutYouScreenProps {
 
 type FieldName = keyof AssessmentDraft
 
+const SEX_OPTIONS = [
+  { value: 'female', label: messages.assessment.female },
+  { value: 'male', label: messages.assessment.male },
+]
+
+const TOBACCO_OPTIONS = [
+  { value: 'never', label: messages.assessment.tobaccoNever },
+  { value: 'former', label: messages.assessment.tobaccoFormer },
+  { value: 'current', label: messages.assessment.tobaccoCurrent },
+]
+
 export function AboutYouScreen({
   draft,
   onDraftChange,
@@ -26,16 +38,50 @@ export function AboutYouScreen({
   requestError,
 }: AboutYouScreenProps) {
   const [errors, setErrors] = useState<AssessmentFieldErrors>({})
+  const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>(
+    {},
+  )
 
   const update = (field: FieldName, value: string) => {
     onDraftChange({ ...draft, [field]: value })
-    if (errors[field]) {
-      setErrors((current) => ({ ...current, [field]: undefined }))
+    // Re-validate on change if already touched
+    if (touched[field]) {
+      const err = validateAssessmentField(field, value)
+      setErrors((current) => ({ ...current, [field]: err }))
+    }
+  }
+
+  const handleBlur = (field: FieldName) => {
+    setTouched((current) => ({ ...current, [field]: true }))
+    const err = validateAssessmentField(field, draft[field])
+    setErrors((current) => ({ ...current, [field]: err }))
+  }
+
+  // Only show errors for touched fields (or on submit, all get touched)
+  const visibleErrors: AssessmentFieldErrors = {}
+  for (const key of Object.keys(errors) as FieldName[]) {
+    if (touched[key]) {
+      visibleErrors[key] = errors[key]
     }
   }
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
+
+    // Touch all fields before validating
+    const allTouched: Record<string, boolean> = {}
+    const allFields: FieldName[] = [
+      'age',
+      'datasetSex',
+      'tobaccoUse',
+      'alcoholDaysPerWeek',
+      'physicalActivityDaysPerWeek',
+      'fruitVegetableServingsPerDay',
+      'sugaryDrinkDaysPerWeek',
+    ]
+    for (const f of allFields) allTouched[f] = true
+    setTouched(allTouched)
+
     const nextErrors = validateAssessmentDraft(draft)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) {
@@ -57,173 +103,123 @@ export function AboutYouScreen({
       <p className="screen-intro">{messages.assessment.intro}</p>
 
       {requestError ? (
-        <div className="notice notice-error" role="alert">
+        <NoticeBar variant="error" role="alert">
           <strong>Assessment unavailable</strong>
           <p>{requestError}</p>
-        </div>
+        </NoticeBar>
       ) : null}
 
       <form className="assessment-form" onSubmit={handleSubmit} noValidate>
         <fieldset>
-          <legend>{messages.assessment.demographics}</legend>
+          <h2 className="section-title">{messages.assessment.demographics}</h2>
           <div className="two-column-fields">
-            <Field
+            <Input
+              id="age"
               label={messages.assessment.age}
-              htmlFor="age"
-              error={errors.age}
-            >
-              <input
-                id="age"
-                name="age"
-                type="number"
-                inputMode="numeric"
-                min="40"
-                max="60"
-                value={draft.age}
-                onChange={(event) => update('age', event.target.value)}
-                aria-describedby={describedBy('age', false, Boolean(errors.age))}
-                aria-invalid={Boolean(errors.age)}
-              />
-            </Field>
-            <Field
+              type="number"
+              inputMode="numeric"
+              min="40"
+              max="60"
+              value={draft.age}
+              onChange={(e) => update('age', e.target.value)}
+              onFieldBlur={() => handleBlur('age')}
+              error={visibleErrors.age}
+            />
+            <Select
+              id="dataset-sex"
               label={messages.assessment.sex}
-              htmlFor="dataset-sex"
-              error={errors.datasetSex}
-            >
-              <select
-                id="dataset-sex"
-                name="dataset-sex"
-                value={draft.datasetSex}
-                onChange={(event) => update('datasetSex', event.target.value)}
-                aria-describedby={describedBy(
-                  'dataset-sex',
-                  false,
-                  Boolean(errors.datasetSex),
-                )}
-                aria-invalid={Boolean(errors.datasetSex)}
-              >
-                <option value="">Select one</option>
-                <option value="female">{messages.assessment.female}</option>
-                <option value="male">{messages.assessment.male}</option>
-              </select>
-            </Field>
+              options={SEX_OPTIONS}
+              value={draft.datasetSex}
+              onChange={(e) => update('datasetSex', e.target.value)}
+              onFieldBlur={() => handleBlur('datasetSex')}
+              error={visibleErrors.datasetSex}
+            />
           </div>
         </fieldset>
 
         <fieldset>
-          <legend>{messages.assessment.lifestyle}</legend>
-          <Field
+          <h2 className="section-title">{messages.assessment.lifestyle}</h2>
+          <Select
+            id="tobacco-use"
             label={messages.assessment.tobacco}
-            htmlFor="tobacco-use"
-            error={errors.tobaccoUse}
-          >
-            <select
-              id="tobacco-use"
-              name="tobacco-use"
-              value={draft.tobaccoUse}
-              onChange={(event) => update('tobaccoUse', event.target.value)}
-              aria-describedby={describedBy(
-                'tobacco-use',
-                false,
-                Boolean(errors.tobaccoUse),
-              )}
-              aria-invalid={Boolean(errors.tobaccoUse)}
-            >
-              <option value="">Select one</option>
-              <option value="never">{messages.assessment.tobaccoNever}</option>
-              <option value="former">{messages.assessment.tobaccoFormer}</option>
-              <option value="current">{messages.assessment.tobaccoCurrent}</option>
-            </select>
-          </Field>
+            options={TOBACCO_OPTIONS}
+            value={draft.tobaccoUse}
+            onChange={(e) => update('tobaccoUse', e.target.value)}
+            onFieldBlur={() => handleBlur('tobaccoUse')}
+            error={visibleErrors.tobaccoUse}
+          />
 
           <div className="two-column-fields">
-            <FrequencyField
+            <Input
               id="alcohol-days"
               label={messages.assessment.alcoholDays}
+              type="number"
+              inputMode="numeric"
+              min="0"
+              max="7"
+              step="1"
               value={draft.alcoholDaysPerWeek}
-              error={errors.alcoholDaysPerWeek}
-              onChange={(value) => update('alcoholDaysPerWeek', value)}
+              onChange={(e) => update('alcoholDaysPerWeek', e.target.value)}
+              onFieldBlur={() => handleBlur('alcoholDaysPerWeek')}
+              error={visibleErrors.alcoholDaysPerWeek}
             />
-            <FrequencyField
+            <Input
               id="activity-days"
               label={messages.assessment.physicalActivityDays}
+              type="number"
+              inputMode="numeric"
+              min="0"
+              max="7"
+              step="1"
               value={draft.physicalActivityDaysPerWeek}
-              error={errors.physicalActivityDaysPerWeek}
-              onChange={(value) => update('physicalActivityDaysPerWeek', value)}
+              onChange={(e) =>
+                update('physicalActivityDaysPerWeek', e.target.value)
+              }
+              onFieldBlur={() => handleBlur('physicalActivityDaysPerWeek')}
+              error={visibleErrors.physicalActivityDaysPerWeek}
             />
-            <Field
+            <Input
+              id="fruit-vegetable-servings"
               label={messages.assessment.fruitVegetableServings}
-              htmlFor="fruit-vegetable-servings"
-              error={errors.fruitVegetableServingsPerDay}
-            >
-              <input
-                id="fruit-vegetable-servings"
-                name="fruit-vegetable-servings"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                max="20"
-                step="0.1"
-                value={draft.fruitVegetableServingsPerDay}
-                onChange={(event) =>
-                  update('fruitVegetableServingsPerDay', event.target.value)
-                }
-                aria-describedby={describedBy(
-                  'fruit-vegetable-servings',
-                  false,
-                  Boolean(errors.fruitVegetableServingsPerDay),
-                )}
-                aria-invalid={Boolean(errors.fruitVegetableServingsPerDay)}
-              />
-            </Field>
-            <FrequencyField
+              type="number"
+              inputMode="decimal"
+              min="0"
+              max="20"
+              step="0.1"
+              value={draft.fruitVegetableServingsPerDay}
+              onChange={(e) =>
+                update('fruitVegetableServingsPerDay', e.target.value)
+              }
+              onFieldBlur={() => handleBlur('fruitVegetableServingsPerDay')}
+              error={visibleErrors.fruitVegetableServingsPerDay}
+            />
+            <Input
               id="sugary-drink-days"
               label={messages.assessment.sugaryDrinkDays}
+              type="number"
+              inputMode="numeric"
+              min="0"
+              max="7"
+              step="1"
               value={draft.sugaryDrinkDaysPerWeek}
-              error={errors.sugaryDrinkDaysPerWeek}
-              onChange={(value) => update('sugaryDrinkDaysPerWeek', value)}
+              onChange={(e) =>
+                update('sugaryDrinkDaysPerWeek', e.target.value)
+              }
+              onFieldBlur={() => handleBlur('sugaryDrinkDaysPerWeek')}
+              error={visibleErrors.sugaryDrinkDaysPerWeek}
             />
           </div>
         </fieldset>
 
-        <button className="primary-button full-button" type="submit" disabled={submitting}>
+        <Button
+          variant="primary"
+          fullWidth
+          type="submit"
+          loading={submitting}
+        >
           {submitting ? messages.common.loading : messages.assessment.submit}
-        </button>
+        </Button>
       </form>
     </section>
-  )
-}
-
-interface FrequencyFieldProps {
-  id: string
-  label: string
-  value: string
-  error?: string
-  onChange: (value: string) => void
-}
-
-function FrequencyField({
-  id,
-  label,
-  value,
-  error,
-  onChange,
-}: FrequencyFieldProps) {
-  return (
-    <Field label={label} htmlFor={id} error={error}>
-      <input
-        id={id}
-        name={id}
-        type="number"
-        inputMode="numeric"
-        min="0"
-        max="7"
-        step="1"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-describedby={describedBy(id, false, Boolean(error))}
-        aria-invalid={Boolean(error)}
-      />
-    </Field>
   )
 }

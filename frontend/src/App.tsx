@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react'
-import './App.css'
+import './App.scss'
 import { AppShell } from './components/AppShell'
 import { AboutYouScreen } from './features/assessment/AboutYouScreen'
 import { WelcomeScreen } from './features/assessment/WelcomeScreen'

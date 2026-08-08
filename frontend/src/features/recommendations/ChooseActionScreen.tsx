@@ -1,4 +1,5 @@
 import { SourceReferences } from '../../components/SourceReferences'
+import { Button, ChoiceCard, NoticeBar } from '../../components/ui'
 import { messages } from '../../content/en'
 import type {
   AssessmentResponse,
@@ -27,7 +28,8 @@ export function ChooseActionScreen({
 }: ChooseActionScreenProps) {
   const recommendations = assessment.recommendations
   const behaviours = assessment.eligible_savings_behaviours
-  const actionReady = recommendations.length === 0 || Boolean(selectedRecommendationId)
+  const actionReady =
+    recommendations.length === 0 || Boolean(selectedRecommendationId)
 
   return (
     <section className="screen narrow-screen action-screen">
@@ -41,70 +43,56 @@ export function ChooseActionScreen({
         {recommendations.length ? (
           <div className="choice-stack">
             {recommendations.map((recommendation) => (
-              <label
-                className={`choice-card ${
-                  selectedRecommendationId === recommendation.id ? 'selected' : ''
-                }`}
+              <ChoiceCard
                 key={recommendation.id}
+                name="recommendation"
+                value={recommendation.id}
+                checked={selectedRecommendationId === recommendation.id}
+                onChange={() => onRecommendationChange(recommendation.id)}
               >
-                <input
-                  type="radio"
-                  name="recommendation"
-                  value={recommendation.id}
-                  checked={selectedRecommendationId === recommendation.id}
-                  onChange={() => onRecommendationChange(recommendation.id)}
+                <strong>{recommendation.title}</strong>
+                <span>{recommendation.explanation}</span>
+                <span className="steps-label">Practical steps</span>
+                <ol>
+                  {recommendation.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+                <SourceReferences
+                  sourceIds={recommendation.source_ids}
+                  sources={sources}
                 />
-                <span className="choice-content">
-                  <strong>{recommendation.title}</strong>
-                  <span>{recommendation.explanation}</span>
-                  <span className="steps-label">Practical steps</span>
-                  <ol>
-                    {recommendation.steps.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                  <SourceReferences
-                    sourceIds={recommendation.source_ids}
-                    sources={sources}
-                  />
-                </span>
-                <span className="choice-indicator" aria-hidden="true" />
-              </label>
+              </ChoiceCard>
             ))}
           </div>
         ) : (
-          <div className="notice notice-warning">
+          <NoticeBar variant="warning">
             <strong>{messages.action.noneTitle}</strong>
             <p>{messages.action.none}</p>
-          </div>
+          </NoticeBar>
         )}
       </section>
 
-      <section className="choice-section savings-choice" aria-labelledby="savings-heading">
+      <section
+        className="choice-section savings-choice"
+        aria-labelledby="savings-heading"
+      >
         <p className="separation-label">Separate from health information</p>
         <h2 id="savings-heading">{messages.action.savings}</h2>
         <p>{messages.action.savingsCopy}</p>
         {behaviours.length ? (
           <div className="compact-choice-grid">
             {behaviours.map((behaviour) => (
-              <label
-                className={`choice-card compact ${
-                  selectedBehaviour === behaviour ? 'selected' : ''
-                }`}
+              <ChoiceCard
                 key={behaviour}
+                name="savings-behaviour"
+                value={behaviour}
+                checked={selectedBehaviour === behaviour}
+                onChange={() => onBehaviourChange(behaviour)}
+                compact
               >
-                <input
-                  type="radio"
-                  name="savings-behaviour"
-                  value={behaviour}
-                  checked={selectedBehaviour === behaviour}
-                  onChange={() => onBehaviourChange(behaviour)}
-                />
-                <span className="choice-content">
-                  <strong>{messages.behaviours[behaviour]}</strong>
-                </span>
-                <span className="choice-indicator" aria-hidden="true" />
-              </label>
+                <strong>{messages.behaviours[behaviour]}</strong>
+              </ChoiceCard>
             ))}
           </div>
         ) : (
@@ -116,23 +104,23 @@ export function ChooseActionScreen({
 
       <div className="screen-actions split-actions">
         {behaviours.length ? (
-          <button
-            className="primary-button"
+          <Button
+            variant="primary"
             type="button"
             disabled={!actionReady || !selectedBehaviour}
             onClick={() => onContinue(true)}
           >
             {messages.action.continue} <span aria-hidden="true">→</span>
-          </button>
+          </Button>
         ) : null}
-        <button
-          className="text-button"
+        <Button
+          variant="text"
           type="button"
           disabled={!actionReady}
           onClick={() => onContinue(false)}
         >
           {messages.action.skip}
-        </button>
+        </Button>
       </div>
     </section>
   )

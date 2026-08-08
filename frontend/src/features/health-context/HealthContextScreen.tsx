@@ -1,4 +1,5 @@
 import { SourceReferences } from '../../components/SourceReferences'
+import { Button } from '../../components/ui'
 import { messages } from '../../content/en'
 import type { AssessmentResponse, SourceEntry } from '../../types'
 
@@ -25,7 +26,10 @@ export function HealthContextScreen({
       <p className="screen-intro">{messages.context.separation}</p>
 
       <div className="context-grid">
-        <section className="context-section" aria-labelledby="population-heading">
+        <section
+          className="context-section"
+          aria-labelledby="population-heading"
+        >
           <div className="section-title-row">
             <span className="section-number">01</span>
             <h2 id="population-heading">{messages.context.population}</h2>
@@ -40,16 +44,22 @@ export function HealthContextScreen({
                 </p>
               ) : null}
               <p>{context.summary}</p>
-              {context.data_as_of ? <p>Data as of {context.data_as_of}</p> : null}
+              {context.data_as_of ? (
+                <p>Data as of {context.data_as_of}</p>
+              ) : null}
               {context.limitation ? (
-                <p className="limitation">Limitation: {context.limitation}</p>
+                <p className="limitation">
+                  Limitation: {context.limitation}
+                </p>
               ) : null}
               <p className="method-description">
                 <strong>{messages.context.mortalityMethodLabel}:</strong>{' '}
                 {messages.context.mortalityMethod}
               </p>
               <SourceReferences
-                sourceIds={context.source_id ? [context.source_id] : undefined}
+                sourceIds={
+                  context.source_id ? [context.source_id] : undefined
+                }
                 sources={sources}
               />
             </article>
@@ -62,7 +72,10 @@ export function HealthContextScreen({
           )}
         </section>
 
-        <section className="context-section" aria-labelledby="lifestyle-heading">
+        <section
+          className="context-section"
+          aria-labelledby="lifestyle-heading"
+        >
           <div className="section-title-row">
             <span className="section-number">02</span>
             <h2 id="lifestyle-heading">{messages.context.lifestyle}</h2>
@@ -71,10 +84,15 @@ export function HealthContextScreen({
             <div className="flag-list">
               {flags.map((flag) => (
                 <article className="context-card flag-card" key={flag.id}>
-                  <p className="card-kicker">{flag.area.replaceAll('_', ' ')}</p>
+                  <p className="card-kicker">
+                    {flag.area.replaceAll('_', ' ')}
+                  </p>
                   <h3>{flag.title}</h3>
                   <p>{flag.explanation}</p>
-                  <SourceReferences sourceIds={flag.source_ids} sources={sources} />
+                  <SourceReferences
+                    sourceIds={flag.source_ids}
+                    sources={sources}
+                  />
                 </article>
               ))}
             </div>
@@ -87,9 +105,9 @@ export function HealthContextScreen({
       </div>
 
       <div className="screen-actions">
-        <button className="primary-button" type="button" onClick={onContinue}>
+        <Button variant="primary" type="button" onClick={onContinue}>
           {messages.context.choose} <span aria-hidden="true">→</span>
-        </button>
+        </Button>
       </div>
     </section>
   )
