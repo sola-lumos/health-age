@@ -72,10 +72,27 @@ These existing dependency findings require a separately verified lockfile update
 the dependency audits as clean. They did not cause the deployment configuration or application
 test gates to fail.
 
-## Pending live verification
+## Live Preview verification
 
-No Vercel project was linked from this checkout, so a Vercel Preview URL and Production URL were
-not available in this verification run. Follow `localtesting.md` to import the GitHub repository,
-set `backend` as the Root Directory, enable source files outside that directory, disable deployment
-skipping, and track `main` for Production. Then repeat the browser journey and GET checks against
-the generated Preview URL before merging.
+Live verification completed on 2026-08-09 against Vercel project `maha` in team `TM11`.
+The project is linked to `Kuan330/middle-age-app`, uses `backend` as the project root, creates
+Preview deployments from non-production branches, and tracks `main` for Production.
+
+Two early Preview deployments built the frontend successfully but returned FastAPI HTTP 404 at
+`/` because Vercel's reserved top-level `public/` directory was not included in the Python function
+bundle. Commit `ba10081` moved the generated files to ignored `backend/frontend_dist/`, which the
+FastAPI application mounts at `/`.
+
+Preview deployment `dpl_BGz8WgFeQTat7GuG4Sfcg296W8KV` reached `READY`. Browser verification
+completed the five-step journey with these results:
+
+- the MAHA entry screen and all five journey steps rendered;
+- `/api/population-trends` and `/api/sources` returned HTTP 200;
+- `/api/assessment` and `/api/savings` returned HTTP 200;
+- the savings example returned RM 15.00 weekly, RM 65.00 monthly, and RM 780.00 annually;
+- the browser-only goal saved and displayed its confirmation; and
+- Vercel reported no runtime errors in the checked 30-minute window.
+
+The only browser console error was Vercel Preview Toolbar feedback JavaScript being rejected by
+the application's `script-src 'self'` content-security policy. Application scripts and API calls
+were unaffected; the policy was not weakened for Preview-only tooling.
