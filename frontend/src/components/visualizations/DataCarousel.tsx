@@ -34,8 +34,16 @@ const SLIDES = ['trend', 'ethnicity'] as const
 type SlideId = (typeof SLIDES)[number]
 const INTERVAL_MS = 6000
 
-const brandGreen = '#66BB6A'
-const brandGreenLight = '#A5D6A7'
+const barPalette = [
+  '#FF8A65', // 珊瑚橙
+  '#FFB74D', // 琥珀
+  '#E57373', // 暖红
+  '#4DD0E1', // 青蓝
+  '#BA68C8', // 淡紫
+  '#81C784', // 草绿
+  '#F06292', // 粉红
+  '#FFD54F', // 金黄
+]
 const femaleColor = '#E91E63'
 const maleColor = '#42A5F5'
 const inkColor = 'rgba(30, 46, 33, 0.55)'
@@ -66,7 +74,7 @@ function TrendChart({ data }: { data: PopulationTrends['trend'] }) {
         datasets: [
           {
             label: 'Female',
-            data: data.female.map((p) => p.rate),
+            data: data.female.map((p) => (p.rate === 0 ? null : p.rate)),
             borderColor: femaleColor,
             backgroundColor: `${femaleColor}18`,
             fill: true,
@@ -77,7 +85,7 @@ function TrendChart({ data }: { data: PopulationTrends['trend'] }) {
           },
           {
             label: 'Male',
-            data: data.male.map((p) => p.rate),
+            data: data.male.map((p) => (p.rate === 0 ? null : p.rate)),
             borderColor: maleColor,
             backgroundColor: `${maleColor}18`,
             fill: true,
@@ -98,10 +106,12 @@ function EthnicityChart({
 }: {
   data: Record<string, number>
 }) {
-  const entries = Object.entries(data).map(([key, val]) => ({
-    key: key === 'overall' ? 'National' : key.replace('_', ' '),
-    val,
-  }))
+  const entries = Object.entries(data)
+    .map(([key, val]) => ({
+      key: key === 'overall' ? 'National' : key.replace('_', ' '),
+      val,
+    }))
+    .filter((e) => e.val > 0)
   return (
     <Bar
       data={{
@@ -110,9 +120,7 @@ function EthnicityChart({
           {
             data: entries.map((e) => e.val),
             backgroundColor: entries.map((_, i) =>
-              i === 0
-                ? brandGreen
-                : `${brandGreenLight}${40 + (i % 3) * 15}`,
+              barPalette[i % barPalette.length],
             ),
             borderRadius: 4,
             barPercentage: 0.7,
