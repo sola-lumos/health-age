@@ -1,5 +1,6 @@
 .DS_Store
 .superpowers/
+.vercel/
 
 # Local environment files
 .env
@@ -15,6 +16,7 @@ frontend/test-results/
 
 # Backend
 backend/.venv/
+backend/public/
 backend/.pytest_cache/
 backend/.ruff_cache/
 backend/htmlcov/

@@ -23,4 +23,7 @@ The enabled OpenDOSM snapshot provides an all-age Malaysian crude death-rate con
 
 The mentor accepted the CC BY-NC-SA 3.0 IGO licence for the WHO cause-of-death, lifestyle-rule, and recommendation source sets. They remain inactive until verified snapshots and feature-specific rules or recommendation content are registered. The public journey omits those internal readiness states and never invents fallback health claims.
 
-Contributors start with [AGENTS.md](AGENTS.md) and then read the applicable product, architecture, UI, or dataset authority. Reviewers start with [localtesting.md](localtesting.md). The latest verified outcome is in [docs/verification/2026-08-02-local-prototype-review.md](docs/verification/2026-08-02-local-prototype-review.md).
+Contributors start with [AGENTS.md](AGENTS.md) and then read the applicable product, architecture, UI, or dataset authority. Reviewers start with [localtesting.md](localtesting.md). The latest recorded verification and unresolved deployment gaps are in [docs/verification/2026-08-08-vercel-deployment.md](docs/verification/2026-08-08-vercel-deployment.md).
+
+Deployment uses one Vercel project rooted at `backend/`; branch tracking, the local deployment
+build, and Preview verification are documented in [localtesting.md](localtesting.md).

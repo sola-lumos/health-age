@@ -2,7 +2,7 @@
 name = "middle-age-health-action-backend"
 version = "0.1.0"
 description = "FastAPI backend for the middle-age health action prototype."
-requires-python = ">=3.12"
+requires-python = "~=3.12.0"
 dependencies = [
     "fastapi==0.139.2",
     "openpyxl==3.1.5",
@@ -21,6 +21,9 @@ dev = [
 
 [tool.uv]
 package = false
+
+[tool.vercel.scripts]
+build = "npm --prefix ../frontend ci && npm --prefix ../frontend run build -- --outDir ../backend/public --emptyOutDir"
 
 [tool.pytest.ini_options]
 addopts = "-ra"

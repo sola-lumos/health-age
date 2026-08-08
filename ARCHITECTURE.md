@@ -35,11 +35,47 @@ flowchart LR
 - Frontend: React, Vite, and TypeScript.
 - Backend: FastAPI, Python, strict Pydantic models, `uv`, and Ruff.
 - Local development: Vite proxies `/api` to FastAPI.
-- Production package: one FastAPI process serves the compiled React application and API.
+- Local production package: one FastAPI process serves the compiled React application and API.
+- Vercel production: one same-origin deployment serves the compiled React application from the
+  CDN and the FastAPI application as one Python function.
 - Goal persistence: browser `localStorage` only.
 - Evidence storage: versioned local CSV, Parquet, JSON, PDF, or XLSX snapshots obtained through official APIs or direct downloads.
 
 PostgreSQL, Cloudflare, accounts, analytics, and runtime third-party data calls are not part of the current architecture. Adding one requires the product decision described in `PRODUCT.md` and a corresponding architecture change.
+
+## Vercel deployment boundary
+
+`backend/` is the Vercel project root. `backend/app/app.py` is a deployment adapter that exports
+the authoritative `app.main:app` instance; it does not create a second application. The build
+command in `backend/pyproject.toml` installs the locked frontend dependencies and builds Vite into
+`backend/public/`. Vercel serves those files from its CDN and routes the existing FastAPI paths to
+the Python function on the same deployment domain.
+
+The browser continues to call relative `/api/*` paths. Preview and Production deployments
+therefore contain matching frontend and backend revisions without a cross-origin API base URL.
+Vercel must include source files outside the project root so the build can read `frontend/`, and it
+must not skip deployments based only on changes under `backend/`.
+
+The Git integration creates Preview deployments for non-production branches. `main` is the
+Production branch. The deployment adds no persistence or external runtime-data dependency, and
+the versioned evidence snapshots remain inside the FastAPI function bundle.
+
+Deployment threat model:
+
+- the public boundary is the static application plus the existing validated FastAPI routes;
+- the function filesystem and bundled, checksum-verified evidence snapshots are read-only at
+  runtime, and no user-upload or arbitrary-file path enters the PDF or workbook parsers;
+- assessment and savings inputs remain untrusted, schema-validated, session-only data;
+- no deployment secret is required by the current application; and
+- Vercel applies the same content-security, frame, referrer, permissions, and content-type policy
+  to CDN and function responses, while FastAPI keeps request identifiers and no-store API caching.
+
+Rollout requires a successful branch Preview, the automated checks in `localtesting.md`, and the
+full browser journey before merge to `main`. There is no data migration because the deployment
+adds no persistence. A failed build leaves the previous Production deployment active. Runtime
+recovery uses Vercel rollback or a Git revert followed by automatic redeployment; no application
+data needs restoration. Operational checks use GET requests to `/`, `/api/health`, and
+`/api/sources`, the browser journey, and Vercel build and function logs.
 
 ## Module interfaces and seams
 

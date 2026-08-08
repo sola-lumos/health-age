@@ -2,9 +2,11 @@
 
 This is the controlling runbook for starting, testing, and reviewing the application locally.
 
-The latest recorded results and mentor-review screenshots are in `docs/verification/2026-08-02-local-prototype-review.md`.
+The latest deployment verification and unresolved gaps are in
+`docs/verification/2026-08-08-vercel-deployment.md`. Mentor-review screenshots remain in
+`docs/verification/2026-08-02-local-prototype-review.md`.
 
-Prerequisites: `uv`, Python 3.12+, Node.js 20.19+, and npm.
+Prerequisites: `uv`, Python 3.12.x, Node.js 20.19+, and npm.
 
 ## Expected local services
 
@@ -122,6 +124,58 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 The normal two-terminal Vite workflow remains the recommended development path because it provides hot reload.
+
+## Build the Vercel package locally
+
+Vercel uses `backend/` as the project root. Its configured build installs the locked frontend
+dependencies and emits the static application to the ignored `backend/public/` directory.
+
+Run the exact cloud build command from `backend/`:
+
+```bash
+cd backend
+npm --prefix ../frontend ci
+npm --prefix ../frontend run build -- --outDir ../backend/public --emptyOutDir
+test -f public/index.html
+test -n "$(find public/assets -type f -print -quit)"
+```
+
+The normal frontend build still writes to `frontend/dist/` for the local combined FastAPI review.
+Do not commit `backend/public/`.
+
+## Connect Vercel to GitHub
+
+Create one Vercel project from the existing GitHub repository with these settings:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `backend` |
+| Framework Preset | FastAPI |
+| Include source files outside the Root Directory | Enabled |
+| Skip deployment | Disabled |
+| Production branch | `main` |
+| Build Command | Use the repository setting from `backend/pyproject.toml` |
+| Output Directory | Leave unset |
+
+Do not add a separate frontend Vercel project and do not add an API base URL. The frontend uses
+same-origin `/api/*` requests, so each Preview deployment exercises the frontend and backend from
+the same commit.
+
+With the Git integration enabled:
+
+- a push to any non-production branch creates or updates its Preview deployment;
+- a pull request receives a Preview deployment URL; and
+- a push or merge to `main` creates the Production deployment.
+
+After the first Preview deployment, verify the generated deployment URL:
+
+```bash
+curl -fsS https://YOUR-PREVIEW-URL/
+curl -fsS https://YOUR-PREVIEW-URL/api/health
+curl -fsS https://YOUR-PREVIEW-URL/api/sources
+```
+
+Complete the normal browser review path against the Preview URL before merging to `main`.
 
 ## Stop the application
 

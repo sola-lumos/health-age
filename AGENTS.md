@@ -13,7 +13,7 @@ Use this file as a routing index. Read only the controlling documents relevant t
 | Local setup, execution, integration review, and verification commands | `localtesting.md` |
 | Dataset provenance and controlled snapshot updates | `backend/datasets/README.md` |
 | Runtime source approval and feature gates | `backend/datasets/sources.json` |
-| Latest recorded evidence and unresolved gaps | `docs/verification/2026-08-02-local-prototype-review.md` |
+| Latest recorded evidence and unresolved gaps | `docs/verification/2026-08-08-vercel-deployment.md` |
 | Short human project entry point | `README.md` |
 
 Files under `docs/planning/` are dated execution records, not current product, architecture, or UI authority.
