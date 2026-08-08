@@ -12,7 +12,8 @@ APP_VERSION = "0.1.0"
 
 
 DEFAULT_MANIFEST_PATH = Path(__file__).resolve().parents[1] / "datasets" / "sources.json"
-DEFAULT_FRONTEND_DIST_PATH = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+DEFAULT_FRONTEND_DIST_PATH = Path(__file__).resolve().parents[1] / "public"
+LOCAL_FRONTEND_DIST_PATH = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 LOGGER = logging.getLogger("middle_age_health_action.requests")
 
 
@@ -78,6 +79,8 @@ def create_app(
     application.include_router(router)
 
     compiled_frontend = (frontend_dist_path or DEFAULT_FRONTEND_DIST_PATH).resolve()
+    if frontend_dist_path is None and not (compiled_frontend / "index.html").is_file():
+        compiled_frontend = LOCAL_FRONTEND_DIST_PATH.resolve()
     if (compiled_frontend / "index.html").is_file():
         application.mount(
             "/",

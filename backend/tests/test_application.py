@@ -5,8 +5,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app.app import app as vercel_app
+from app.main import DEFAULT_FRONTEND_DIST_PATH, create_app
 from app.main import app as production_app
-from app.main import create_app
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,6 +26,7 @@ def test_vercel_configuration_defines_frontend_build_and_security_headers() -> N
         "npm --prefix ../frontend run build -- "
         "--outDir ../backend/public --emptyOutDir"
     )
+    assert DEFAULT_FRONTEND_DIST_PATH == BACKEND_ROOT / "public"
 
     vercel = json.loads((BACKEND_ROOT / "vercel.json").read_text(encoding="utf-8"))
     assert vercel["framework"] == "fastapi"
@@ -67,3 +68,23 @@ def test_production_app_serves_the_compiled_frontend(tmp_path: Path) -> None:
     assert client.get("/").status_code == 200
     assert "MAHA — Middle Age Health Action" in client.get("/").text
     assert client.get("/api/health").json() == {"status": "ok", "version": "0.1.0"}
+
+
+def test_default_app_falls_back_to_the_local_frontend_build(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    deployment_bundle = tmp_path / "public"
+    local_build = tmp_path / "dist"
+    local_build.mkdir()
+    (local_build / "index.html").write_text(
+        "<!doctype html><title>Local MAHA build</title>",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr("app.main.DEFAULT_FRONTEND_DIST_PATH", deployment_bundle)
+    monkeypatch.setattr("app.main.LOCAL_FRONTEND_DIST_PATH", local_build)
+
+    response = TestClient(create_app()).get("/")
+
+    assert response.status_code == 200
+    assert "Local MAHA build" in response.text
