@@ -48,9 +48,10 @@ PostgreSQL, Cloudflare, accounts, analytics, and runtime third-party data calls 
 `backend/` is the Vercel project root. `backend/app/app.py` is a deployment adapter that exports
 the authoritative `app.main:app` instance; it does not create a second application. The build
 command in `backend/pyproject.toml` installs the locked frontend dependencies and builds Vite into
-`backend/public/`. The FastAPI application mounts that deployment bundle at `/`, while retaining
-`frontend/dist/` as the local production-build fallback. The existing API paths remain on the same
-deployment domain.
+`backend/frontend_dist/`. The FastAPI application mounts that deployment bundle at `/`, while
+retaining `frontend/dist/` as the local production-build fallback. The existing API paths remain
+on the same deployment domain. The deployment bundle deliberately avoids Vercel's reserved
+top-level `public/` directory so it remains inside the Python function bundle.
 
 The browser continues to call relative `/api/*` paths. Preview and Production deployments
 therefore contain matching frontend and backend revisions without a cross-origin API base URL.

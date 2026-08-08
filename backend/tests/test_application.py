@@ -24,9 +24,9 @@ def test_vercel_configuration_defines_frontend_build_and_security_headers() -> N
     assert build_command == (
         "npm --prefix ../frontend ci && "
         "npm --prefix ../frontend run build -- "
-        "--outDir ../backend/public --emptyOutDir"
+        "--outDir ../backend/frontend_dist --emptyOutDir"
     )
-    assert DEFAULT_FRONTEND_DIST_PATH == BACKEND_ROOT / "public"
+    assert DEFAULT_FRONTEND_DIST_PATH == BACKEND_ROOT / "frontend_dist"
 
     vercel = json.loads((BACKEND_ROOT / "vercel.json").read_text(encoding="utf-8"))
     assert vercel["framework"] == "fastapi"
@@ -74,7 +74,7 @@ def test_default_app_falls_back_to_the_local_frontend_build(
     tmp_path: Path,
     monkeypatch,
 ) -> None:
-    deployment_bundle = tmp_path / "public"
+    deployment_bundle = tmp_path / "frontend_dist"
     local_build = tmp_path / "dist"
     local_build.mkdir()
     (local_build / "index.html").write_text(

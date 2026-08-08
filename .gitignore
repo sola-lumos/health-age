@@ -17,6 +17,7 @@ frontend/test-results/
 # Backend
 backend/.venv/
 backend/public/
+backend/frontend_dist/
 backend/.pytest_cache/
 backend/.ruff_cache/
 backend/htmlcov/

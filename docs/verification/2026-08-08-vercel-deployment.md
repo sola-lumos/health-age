@@ -18,11 +18,11 @@ Command run from `backend/`:
 
 ```bash
 npm --prefix ../frontend ci
-npm --prefix ../frontend run build -- --outDir ../backend/public --emptyOutDir
+npm --prefix ../frontend run build -- --outDir ../backend/frontend_dist --emptyOutDir
 ```
 
-Result: passed. Vite generated `backend/public/index.html`, one CSS asset, and one JavaScript asset.
-The output was 428 KB and remained ignored by Git.
+Result: passed. Vite generated `backend/frontend_dist/index.html`, one CSS asset, and one JavaScript
+asset. The output was 428 KB and remained ignored by Git.
 
 ### Backend
 

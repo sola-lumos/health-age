@@ -128,20 +128,20 @@ The normal two-terminal Vite workflow remains the recommended development path b
 ## Build the Vercel package locally
 
 Vercel uses `backend/` as the project root. Its configured build installs the locked frontend
-dependencies and emits the static application to the ignored `backend/public/` directory.
+dependencies and emits the static application to the ignored `backend/frontend_dist/` directory.
 
 Run the exact cloud build command from `backend/`:
 
 ```bash
 cd backend
 npm --prefix ../frontend ci
-npm --prefix ../frontend run build -- --outDir ../backend/public --emptyOutDir
-test -f public/index.html
-test -n "$(find public/assets -type f -print -quit)"
+npm --prefix ../frontend run build -- --outDir ../backend/frontend_dist --emptyOutDir
+test -f frontend_dist/index.html
+test -n "$(find frontend_dist/assets -type f -print -quit)"
 ```
 
 The normal frontend build still writes to `frontend/dist/` for the local combined FastAPI review.
-Do not commit `backend/public/`.
+Do not commit `backend/frontend_dist/`.
 
 ## Connect Vercel to GitHub
 

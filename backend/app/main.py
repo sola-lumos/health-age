@@ -12,7 +12,7 @@ APP_VERSION = "0.1.0"
 
 
 DEFAULT_MANIFEST_PATH = Path(__file__).resolve().parents[1] / "datasets" / "sources.json"
-DEFAULT_FRONTEND_DIST_PATH = Path(__file__).resolve().parents[1] / "public"
+DEFAULT_FRONTEND_DIST_PATH = Path(__file__).resolve().parents[1] / "frontend_dist"
 LOCAL_FRONTEND_DIST_PATH = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 LOGGER = logging.getLogger("middle_age_health_action.requests")
 
