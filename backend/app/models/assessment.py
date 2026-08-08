@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, FiniteFloat
 
-from app.models.common import StrictModel
+from app.models.common import FrozenStrictModel, StrictModel
 
 
 class DatasetSex(StrEnum):
@@ -49,28 +49,42 @@ class PopulationContext(StrictModel):
     data_as_of: str | None
     source_id: str | None
     limitation: str
-    reason: str | None
 
 
-class LifestyleFlag(StrictModel):
+class LifestyleFlag(FrozenStrictModel):
     id: str
     area: str
     title: str
     explanation: str
-    source_ids: list[str]
+    associated_conditions: tuple[str, ...]
+    source_ids: tuple[str, ...]
     recommendation_id: str
 
 
-class Recommendation(StrictModel):
+class PopulationStatistic(FrozenStrictModel):
+    id: str
+    title: str
+    statement: str
+    geography: str
+    data_as_of: str
+    value: FiniteFloat
+    display_value: str
+    unit: str
+    source_ids: tuple[str, ...]
+    limitation: str
+
+
+class Recommendation(FrozenStrictModel):
     id: str
     title: str
     explanation: str
-    steps: list[str]
-    source_ids: list[str]
+    steps: tuple[str, ...]
+    source_ids: tuple[str, ...]
 
 
 class AssessmentResponse(StrictModel):
     population_context: PopulationContext
     lifestyle_flags: list[LifestyleFlag]
+    population_statistics: list[PopulationStatistic]
     recommendations: list[Recommendation]
     eligible_savings_behaviours: list[SavingsBehaviour]

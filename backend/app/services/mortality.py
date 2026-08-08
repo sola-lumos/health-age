@@ -19,14 +19,11 @@ def mortality_context(
     availability = registry.feature_availability("general_mortality_context")
     source_id = availability.source_ids[0] if availability.source_ids else None
     if not availability.available or source_id is None:
-        return _unavailable(source_id=source_id, reason=availability.reason)
+        return _unavailable(source_id=source_id)
 
     snapshot_path = registry.snapshot_for(source_id)
     if snapshot_path is None:
-        return _unavailable(
-            source_id=source_id,
-            reason="The verified population snapshot is unavailable.",
-        )
+        return _unavailable(source_id=source_id)
 
     try:
         with snapshot_path.open(newline="", encoding="utf-8") as source_file:
@@ -41,10 +38,7 @@ def mortality_context(
         if not math.isfinite(rate):
             raise ValueError("Non-finite mortality rate")
     except (csv.Error, KeyError, OSError, TypeError, ValueError):
-        return _unavailable(
-            source_id=source_id,
-            reason="The verified population snapshot could not be interpreted.",
-        )
+        return _unavailable(source_id=source_id)
 
     return PopulationContext(
         status="available",
@@ -58,11 +52,10 @@ def mortality_context(
         data_as_of=latest_date.isoformat(),
         source_id=source_id,
         limitation=CONTEXT_LIMITATION,
-        reason=None,
     )
 
 
-def _unavailable(source_id: str | None, reason: str) -> PopulationContext:
+def _unavailable(source_id: str | None) -> PopulationContext:
     return PopulationContext(
         status="unavailable",
         title=CONTEXT_TITLE,
@@ -72,5 +65,4 @@ def _unavailable(source_id: str | None, reason: str) -> PopulationContext:
         data_as_of=None,
         source_id=source_id,
         limitation=CONTEXT_LIMITATION,
-        reason=reason,
     )

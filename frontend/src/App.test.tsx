@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { ACTIVE_GOAL_STORAGE_KEY } from './services/goalStorage'
+import type { AssessmentResponse } from './types'
 
-const assessmentResponse = {
+const assessmentResponse: AssessmentResponse = {
   population_context: {
     status: 'available',
     title: 'Registered deaths in Malaysia',
@@ -14,11 +15,58 @@ const assessmentResponse = {
     data_as_of: '2024-01-01',
     source_id: 'opendosm-death-sex-ethnic-2024',
     limitation: 'This is an all-age population rate, not a personal probability.',
-    reason: null,
   },
   lifestyle_flags: [],
+  population_statistics: [],
   recommendations: [],
   eligible_savings_behaviours: ['sugary_drinks'],
+}
+
+const tobaccoAssessmentResponse: AssessmentResponse = {
+  ...assessmentResponse,
+  lifestyle_flags: [
+    {
+      id: 'current_tobacco_use',
+      area: 'tobacco',
+      title: 'Current tobacco use',
+      explanation:
+        'You said you currently use tobacco. Tobacco can harm the heart, lungs and blood vessels, and can cause cancer.',
+      associated_conditions: [
+        'Heart disease',
+        'Stroke',
+        'Lung disease',
+        'Cancer',
+      ],
+      source_ids: ['who-tobacco-health-effects-2019'],
+      recommendation_id: 'make_a_quit_plan',
+    },
+  ],
+  population_statistics: [
+    {
+      id: 'malaysia_ischaemic_heart_disease_deaths_2021',
+      title: 'Heart disease in Malaysia',
+      statement:
+        'WHO estimated about 41,500 deaths from ischaemic heart disease in Malaysia in 2021.',
+      geography: 'Malaysia',
+      data_as_of: '2021',
+      value: 41505.5115688158,
+      display_value: 'about 41,500',
+      unit: 'estimated deaths',
+      source_ids: ['who-global-health-estimates-2021'],
+      limitation: 'This is a population estimate. It does not predict your health.',
+    },
+  ],
+  recommendations: [
+    {
+      id: 'make_a_quit_plan',
+      title: 'Make a quit plan',
+      explanation:
+        'Choose a quit date, prepare for triggers and ask someone you trust or a quit-support service for help.',
+      steps: [],
+      source_ids: ['who-tobacco-cessation-guideline-2024'],
+    },
+  ],
+  eligible_savings_behaviours: ['tobacco_products'],
 }
 
 const additionalInvestmentResponse = {
@@ -42,10 +90,34 @@ const sourcesResponse = {
       downloadUrl: 'https://storage.dosm.gov.my/demography/death_sex_ethnic.csv',
       licence: 'CC BY 4.0',
     },
+    {
+      id: 'who-tobacco-health-effects-2019',
+      title: 'Tobacco is deadly in any form',
+      publisher: 'World Health Organization',
+      landingPageUrl: 'https://iris.who.int/handle/10665/324846',
+      downloadUrl: null,
+      licence: 'CC BY-NC-SA 3.0 IGO',
+    },
+    {
+      id: 'who-tobacco-cessation-guideline-2024',
+      title: 'WHO clinical treatment guideline for tobacco cessation in adults',
+      publisher: 'World Health Organization',
+      landingPageUrl: 'https://iris.who.int/handle/10665/377825',
+      downloadUrl: null,
+      licence: 'CC BY-NC-SA 3.0 IGO',
+    },
+    {
+      id: 'who-global-health-estimates-2021',
+      title: 'Global Health Estimates 2021',
+      publisher: 'World Health Organization',
+      landingPageUrl: 'https://www.who.int/data/global-health-estimates',
+      downloadUrl: null,
+      licence: 'CC BY-NC-SA 3.0 IGO',
+    },
   ],
 }
 
-let currentAssessmentResponse = assessmentResponse
+let currentAssessmentResponse: AssessmentResponse = assessmentResponse
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -80,6 +152,50 @@ describe('public journey', () => {
 
     expect(screen.getByText('MAHA')).toBeInTheDocument()
     expect(screen.getByText('Middle Age Health Action')).toBeInTheDocument()
+  })
+
+  it('connects current tobacco use to context and a selectable quit plan', async () => {
+    currentAssessmentResponse = tobaccoAssessmentResponse
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /start assessment/i }))
+    await user.type(screen.getByLabelText('Age'), '48')
+    await user.selectOptions(
+      screen.getByLabelText('Sex category used by the dataset'),
+      'female',
+    )
+    await user.selectOptions(screen.getByLabelText('Tobacco use status'), 'current')
+    await user.type(screen.getByLabelText('Days with alcohol in a usual week'), '0')
+    await user.type(
+      screen.getByLabelText('Days with physical activity in a usual week'),
+      '3',
+    )
+    await user.type(
+      screen.getByLabelText('Fruit and vegetable servings on a usual day'),
+      '2.5',
+    )
+    await user.type(
+      screen.getByLabelText('Days with sugary drinks in a usual week'),
+      '0',
+    )
+    await user.click(screen.getByRole('button', { name: /review my context/i }))
+
+    expect(
+      await screen.findByRole('heading', { name: /your health context/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/WHO estimated about 41,500 deaths/i)).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: /choose my first action/i }))
+
+    expect(
+      screen.getByRole('heading', { name: /choose one realistic next step/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Make a quit plan')).toBeVisible()
+    expect(screen.getByText(/choose a quit date, prepare for triggers/i)).toBeVisible()
+    await user.click(screen.getByRole('radio', { name: /make a quit plan/i }))
+    expect(screen.getByRole('radio', { name: /make a quit plan/i })).toBeChecked()
+    expect(screen.getByText('Tobacco products')).toBeVisible()
   })
 
   it('keeps invalid assessment answers on screen with field-level feedback', async () => {
@@ -176,7 +292,7 @@ describe('public journey', () => {
       '0',
     )
     await user.click(screen.getByRole('button', { name: /review my context/i }))
-    await screen.findByRole('heading', { name: /see the evidence clearly/i })
+    await screen.findByRole('heading', { name: /your health context/i })
     await user.click(screen.getByRole('button', { name: /choose my first action/i }))
 
     expect(
@@ -230,19 +346,19 @@ describe('public journey', () => {
     await user.click(screen.getByRole('button', { name: /review my context/i }))
 
     expect(
-      await screen.findByRole('heading', { name: /see the evidence clearly/i }),
+      await screen.findByRole('heading', { name: /your health context/i }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Malaysian mortality context')).toBeInTheDocument()
-    expect(screen.getByText('Lifestyle observations')).toBeInTheDocument()
+    expect(screen.getByText('Malaysia population data')).toBeInTheDocument()
+    expect(screen.getByText('What your answers mean')).toBeInTheDocument()
     expect(
-      screen.getByText(/no evidence-supported lifestyle observations are available/i),
+      screen.getByText(/do not have enough approved evidence to interpret/i),
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('heading', { name: /unavailable evidence features/i }),
     ).not.toBeInTheDocument()
     expect(screen.queryByText(/mentor/i)).not.toBeInTheDocument()
     expect(
-      screen.getByText(/filters to the selected dataset sex and the overall row/i),
+      screen.getByText(/verified DOSM dataset for the sex selected/i),
     ).toBeInTheDocument()
     expect(
       screen.getByText('Department of Statistics Malaysia · CC BY 4.0'),

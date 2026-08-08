@@ -20,6 +20,7 @@ interface MoneyDraft {
 }
 
 type MoneyField = keyof MoneyDraft
+type MoneyErrors = Partial<Record<MoneyField | 'form', string>>
 
 const MONEY_PATTERN = /^\d+(?:\.\d{1,2})?$/
 

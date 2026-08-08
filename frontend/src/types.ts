@@ -25,7 +25,6 @@ export interface PopulationContext {
   data_as_of: string | null
   source_id: string | null
   limitation: string
-  reason: string | null
 }
 
 export interface LifestyleFlag {
@@ -33,8 +32,22 @@ export interface LifestyleFlag {
   area: string
   title: string
   explanation: string
+  associated_conditions: string[]
   source_ids: string[]
   recommendation_id: string
+}
+
+export interface PopulationStatistic {
+  id: string
+  title: string
+  statement: string
+  geography: string
+  data_as_of: string
+  value: number
+  display_value: string
+  unit: string
+  source_ids: string[]
+  limitation: string
 }
 
 export interface Recommendation {
@@ -53,6 +66,7 @@ export type SavingsBehaviourId =
 export interface AssessmentResponse {
   population_context: PopulationContext
   lifestyle_flags: LifestyleFlag[]
+  population_statistics: PopulationStatistic[]
   recommendations: Recommendation[]
   eligible_savings_behaviours: SavingsBehaviourId[]
 }

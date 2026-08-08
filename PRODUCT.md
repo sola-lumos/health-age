@@ -79,6 +79,23 @@ Every screen must handle its relevant loading, invalid, unavailable, empty, retr
 
 The activation rules and current evidence inventory are controlled by `backend/datasets/README.md` and `backend/datasets/sources.json`.
 
+### Current tobacco-use interpretation
+
+When the user reports current tobacco use and the required WHO snapshots are valid, Step 3 shows one
+observation explaining that tobacco can harm the heart, lungs, and blood vessels and can cause
+cancer. It labels heart disease, stroke, lung disease, and cancer as associated conditions, not as
+diagnoses or calculated risks.
+
+The observation may be followed by one separately labelled WHO population estimate for ischaemic
+heart-disease deaths in Malaysia in 2021. The estimate is context matched to the observation; it
+must not imply that tobacco caused every recorded death or that the result predicts the user's
+health. Step 4 offers **Make a quit plan** as a practical first action. Former and never users do not
+receive the current-use observation, matched statistic, or quit action.
+
+The observation and quit action require both approved tobacco-harm and cessation-guideline
+snapshots. The matched statistic additionally requires the compatible Global Health Estimates
+workbook. Each output fails closed according to its evidence bundle.
+
 ## Direct behaviour savings
 
 The fixed spending behaviours are tobacco products, alcohol, and sugary drinks. Only behaviours reported as currently used are eligible.

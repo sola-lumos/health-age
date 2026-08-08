@@ -65,11 +65,15 @@ Expected review path:
 1. Complete age, sex, and five lifestyle areas.
 2. Confirm missing or invalid answers show inline validation.
 3. Confirm the checksum-verified OpenDOSM all-age mortality context appears separately from lifestyle information.
-4. Confirm unsupported age-and-sex causes, lifestyle observations, and recommendations are omitted without showing internal source-readiness cards.
-5. Choose a separate spending-linked behaviour reported in the assessment.
-6. Enter current, target, and replacement weekly amounts.
-7. Verify gross, replacement, and net weekly, monthly, and annual figures.
-8. Save one goal, reload the browser, and verify that goal remains on the same device.
+4. With current tobacco use, confirm the tobacco observation, associated conditions, separate WHO
+   Malaysia estimate, source links, and **Make a quit plan** action appear.
+5. Repeat with former and never tobacco use; confirm none receives a current-use result or quit
+   action.
+6. Confirm unsupported features are omitted without showing internal source-readiness details.
+7. Choose a separate spending-linked behaviour reported in the assessment.
+8. Enter current, target, and replacement weekly amounts.
+9. Verify gross, replacement, and net weekly, monthly, and annual figures.
+10. Save one goal, reload the browser, and verify that goal remains on the same device.
 
 ## Automated tests
 

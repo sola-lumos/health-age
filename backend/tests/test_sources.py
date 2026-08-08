@@ -102,7 +102,7 @@ def test_sources_fail_closed_while_mentor_approval_is_pending(tmp_path: Path) ->
     assert response.json() == {"sources": []}
 
 
-def test_sources_record_mentor_approved_who_sets_without_activating_missing_snapshots() -> None:
+def test_sources_keep_unsnapshotted_who_steps_data_inactive() -> None:
     manifest = json.loads(DEFAULT_MANIFEST_PATH.read_text(encoding="utf-8"))
     registered = {source["id"]: source for source in manifest}
     client = TestClient(create_app())
@@ -111,22 +111,21 @@ def test_sources_record_mentor_approved_who_sets_without_activating_missing_snap
 
     assert response.status_code == 200
     public_source_ids = {source["id"] for source in response.json()["sources"]}
-    for source_id in (
-        "who-global-health-estimates-candidate",
-        "who-steps-candidate",
-        "who-health-guidelines-candidate",
-    ):
-        assert registered[source_id]["approvalStatus"] == "approved"
-        assert registered[source_id]["snapshotPath"] is None
-        assert source_id not in public_source_ids
+    source_id = "who-steps-candidate"
+    assert registered[source_id]["approvalStatus"] == "approved"
+    assert registered[source_id]["snapshotPath"] is None
+    assert source_id not in public_source_ids
 
 
-def test_sources_public_api_omits_unsnapshotted_who_population_candidates() -> None:
+def test_sources_public_api_lists_only_verified_active_snapshots() -> None:
     client = TestClient(create_app())
 
     response = client.get("/api/sources")
 
     assert response.status_code == 200
     assert [source["id"] for source in response.json()["sources"]] == [
-        "opendosm-death-sex-ethnic-2024"
+        "opendosm-death-sex-ethnic-2024",
+        "who-global-health-estimates-2021",
+        "who-tobacco-health-effects-2019",
+        "who-tobacco-cessation-guideline-2024",
     ]

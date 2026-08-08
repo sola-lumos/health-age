@@ -86,6 +86,19 @@ class SourceRegistry:
             return None
         return self._safe_snapshot_path(entry)
 
+    def attribution_for(self, source_id: str) -> SourceAttribution | None:
+        entry = next((item for item in self.entries if item.id == source_id), None)
+        if entry is None or self._runtime_status(entry) != RuntimeStatus.ENABLED:
+            return None
+        return SourceAttribution(
+            id=entry.id,
+            title=entry.title,
+            publisher=entry.publisher,
+            landingPageUrl=entry.landing_page_url,
+            downloadUrl=entry.download_url,
+            licence=entry.licence,
+        )
+
     def _public_view(self, entry: SourceManifestEntry) -> SourcePublic:
         runtime_status = self._runtime_status(entry)
         return SourcePublic(

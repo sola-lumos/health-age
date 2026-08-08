@@ -16,6 +16,7 @@ export function HealthContextScreen({
 }: HealthContextScreenProps) {
   const context = assessment.population_context
   const flags = assessment.lifestyle_flags
+  const statistics = assessment.population_statistics
 
   return (
     <section className="screen">
@@ -36,7 +37,7 @@ export function HealthContextScreen({
           </div>
           {context.status === 'available' ? (
             <article className="context-card population-card">
-              <p className="card-kicker">Population observation</p>
+              <p className="card-kicker">{messages.context.populationLabel}</p>
               <h3>{context.title}</h3>
               {context.value !== null ? (
                 <p className="context-value">
@@ -65,9 +66,11 @@ export function HealthContextScreen({
             </article>
           ) : (
             <article className="notice notice-warning">
-              <p className="card-kicker">Feature unavailable</p>
+              <p className="card-kicker">
+                {messages.context.featureUnavailable}
+              </p>
               <h3>{context.title}</h3>
-              <p>{context.reason ?? context.summary}</p>
+              <p>{messages.context.populationUnavailable}</p>
             </article>
           )}
         </section>
@@ -89,6 +92,18 @@ export function HealthContextScreen({
                   </p>
                   <h3>{flag.title}</h3>
                   <p>{flag.explanation}</p>
+                  {flag.associated_conditions.length ? (
+                    <div className="associated-conditions">
+                      <p className="condition-label">
+                        {messages.context.associatedConditions}
+                      </p>
+                      <ul>
+                        {flag.associated_conditions.map((condition) => (
+                          <li key={condition}>{condition}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                   <SourceReferences
                     sourceIds={flag.source_ids}
                     sources={sources}
@@ -98,10 +113,42 @@ export function HealthContextScreen({
             </div>
           ) : (
             <article className="neutral-card">
+              <h3>{messages.context.noFlagsTitle}</h3>
               <p>{messages.context.noFlags}</p>
             </article>
           )}
         </section>
+
+        {statistics.length ? (
+          <section
+            className="context-section context-section-wide"
+            aria-labelledby="statistics-heading"
+          >
+            <div className="section-title-row">
+              <span className="section-number">03</span>
+              <h2 id="statistics-heading">{messages.context.statistics}</h2>
+            </div>
+            <div className="statistic-list">
+              {statistics.map((statistic) => (
+                <article
+                  className="context-card statistic-card"
+                  key={statistic.id}
+                >
+                  <p className="card-kicker">
+                    {messages.context.whoEstimateLabel}
+                  </p>
+                  <h3>{statistic.title}</h3>
+                  <p>{statistic.statement}</p>
+                  <p className="limitation">{statistic.limitation}</p>
+                  <SourceReferences
+                    sourceIds={statistic.source_ids}
+                    sources={sources}
+                  />
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </div>
 
       <div className="screen-actions">

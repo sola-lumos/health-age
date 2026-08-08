@@ -31,6 +31,10 @@ export const messages = {
     start: 'Start assessment',
     activeGoalTitle: 'Active goal on this device',
     viewGoal: 'View saved goal',
+    populationChartsLoading: 'Loading Malaysia population charts…',
+    populationChartsUnavailable:
+      'Malaysia population charts could not be loaded right now.',
+    populationChartsRetry: 'Retry charts',
   },
   assessment: {
     eyebrow: 'Step 2 of 5',
@@ -64,16 +68,23 @@ export const messages = {
   },
   context: {
     eyebrow: 'Step 3 of 5',
-    title: 'See the evidence clearly',
-    population: 'Malaysian mortality context',
-    lifestyle: 'Lifestyle observations',
-    noFlags:
-      'No evidence-supported lifestyle observations are available for this assessment.',
-    mortalityMethodLabel: 'Local method',
+    title: 'Your health context',
+    population: 'Malaysia population data',
+    lifestyle: 'What your answers mean',
+    statistics: 'Related Malaysia statistic',
+    populationLabel: 'Population data',
+    whoEstimateLabel: 'WHO estimate for Malaysia',
+    associatedConditions: 'Conditions linked to tobacco',
+    featureUnavailable: 'Feature unavailable',
+    populationUnavailable:
+      'Population data could not be loaded right now. You can continue without it.',
+    noFlagsTitle: 'No lifestyle results available',
+    noFlags: 'We do not have enough approved evidence to interpret your answers yet.',
+    mortalityMethodLabel: 'How this number was selected',
     mortalityMethod:
-      'The backend reads the checksum-verified local CSV snapshot, filters to the selected dataset sex and the overall row, then displays the most recent crude rate supplied by the source. It does not calculate personal risk.',
+      'It comes from the verified DOSM dataset for the sex selected. It is not a personal risk score.',
     separation:
-      'Population context and lifestyle observations are separate. Nothing here ranks your risks or estimates your personal probability.',
+      'See what your answers mean. These results are general information, not a diagnosis.',
     choose: 'Choose my first action',
   },
   action: {

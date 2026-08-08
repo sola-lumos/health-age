@@ -41,9 +41,9 @@ const assessment: AssessmentResponse = {
     data_as_of: null,
     source_id: null,
     limitation: 'No personal estimate is produced.',
-    reason: 'Test fixture',
   },
   lifestyle_flags: [],
+  population_statistics: [],
   recommendations: [],
   eligible_savings_behaviours: ['sugary_drinks'],
 }

@@ -3,6 +3,7 @@ import type {
   AssessmentResponse,
   SavingsRequest,
   SavingsResponse,
+  SourceEntry,
   SourceRegistryResponse,
 } from '../types'
 
@@ -73,15 +74,11 @@ export interface PopulationTrends {
     male: TrendPoint[]
     both: TrendPoint[]
   }
-  ethnicity2024: Record<string, number>
-  stats: {
-    female2024: TrendPoint | null
-    male2024: TrendPoint | null
-    female2000: TrendPoint | null
-    male2000: TrendPoint | null
-    dataSource: string
-    licence: string
-  }
+  trendStartYear: number
+  trendEndYear: number
+  ethnicityYear: number
+  ethnicityRates: Record<string, number>
+  source: SourceEntry
 }
 
 export interface TrendPoint {

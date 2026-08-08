@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { Button } from './ui'
 import { messages } from '../content/en'
 
 interface AppShellProps {

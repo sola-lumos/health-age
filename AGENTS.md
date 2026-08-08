@@ -25,7 +25,7 @@ Files under `docs/planning/` are dated execution records, not current product, a
 | Product behaviour or user-visible rule | `PRODUCT.md`, then the affected module and its tests |
 | Architecture or reusable module interface | `ARCHITECTURE.md`, then the affected module and its tests |
 | Product scope or course requirement | `PRODUCT.md`, the dated approved specification, then the affected module and its tests |
-| Visual design or interaction | `DESIGN.md`, `frontend/src/index.css`, `frontend/src/App.css`, and shared presentation modules |
+| Visual design or interaction | `DESIGN.md`, `frontend/src/index.scss`, `frontend/src/App.scss`, and shared presentation modules |
 | User-facing copy | `PRODUCT.md`, `DESIGN.md`, and `frontend/src/content/en.ts` |
 | Frontend journey | `PRODUCT.md`, `frontend/src/App.tsx`, `frontend/src/features/`, and `frontend/src/App.test.tsx` |
 | API contract | `ARCHITECTURE.md`, `backend/app/models/`, `backend/app/api/routes.py`, `frontend/src/types.ts`, and `frontend/src/services/api.ts` |

@@ -15,8 +15,8 @@ evidence activation.
 | Product scope, journey, claims, savings, and goal behaviour | `PRODUCT.md` |
 | System structure, interfaces, persistence, and security | `ARCHITECTURE.md` |
 | Evidence licences, activation, and snapshots | `backend/datasets/README.md` |
-| Global tokens, base type, focus, and reduced motion | `frontend/src/index.css` |
-| Layout, components, responsive rules, and states | `frontend/src/App.css` |
+| Global tokens, base type, focus, and reduced motion | `frontend/src/index.scss` |
+| Layout, components, responsive rules, and states | `frontend/src/App.scss` |
 | Shared shell and presentation components | `frontend/src/components/` |
 | Screen composition | `frontend/src/features/` |
 | English interface copy | `frontend/src/content/en.ts` |
@@ -125,6 +125,17 @@ public operational-readiness panel; it must never look like a healthy or zero-ri
 Source attribution appears only beside the health or population content it supports. Use the
 compact pattern `Data source: Publisher · Licence · View source`. Candidate sources, runtime
 registry states, and API diagnostics do not appear in the public journey.
+
+Step 3 uses the plain heading **Your health context** and states that results are general
+information, not a diagnosis. Associated conditions appear as a compact labelled list inside the
+supported lifestyle observation. A matched Malaysia statistic uses its own numbered, full-width
+region and card so it cannot be mistaken for a personal result. Its population label, source, year,
+and limitation remain visible together.
+
+When no supported lifestyle interpretation is available, show **No lifestyle results available**
+and explain that approved evidence is not yet sufficient. Do not show registry or checksum details.
+Step 4 presents **Make a quit plan** through the existing radio-choice pattern; the health action and
+tobacco-products savings choice remain separate labelled controls.
 
 ## Interaction and accessibility
 

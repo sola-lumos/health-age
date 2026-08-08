@@ -6,13 +6,16 @@ from app.models.assessment import (
 )
 from app.services.mortality import mortality_context
 from app.services.source_registry import SourceRegistry
+from app.services.tobacco_evidence import tobacco_evidence
 
 
 def assess(request: AssessmentRequest, registry: SourceRegistry) -> AssessmentResponse:
+    tobacco = tobacco_evidence(request.lifestyle_answers.tobacco_use, registry)
     return AssessmentResponse(
         population_context=mortality_context(registry, request.dataset_sex),
-        lifestyle_flags=[],
-        recommendations=[],
+        lifestyle_flags=tobacco.lifestyle_flags,
+        population_statistics=tobacco.population_statistics,
+        recommendations=tobacco.recommendations,
         eligible_savings_behaviours=_eligible_savings(request),
     )
 

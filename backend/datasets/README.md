@@ -25,7 +25,9 @@ evidence must never enable a fallback claim, inferred threshold, or model-genera
 
 Runtime requests use committed snapshots only. Updating evidence is a controlled developer operation, not an application feature.
 
-## Enabled snapshot
+## Enabled snapshots
+
+### OpenDOSM mortality by sex and ethnicity
 
 `raw/death_sex_ethnic_2024.csv`
 
@@ -37,9 +39,14 @@ Runtime requests use committed snapshots only. Updating evidence is a controlled
 - Retrieved: 2026-08-02
 - SHA-256: `3e797f3257057678a59f1dc1cce0dcec4d0f4579030a88aee019b3b9b8e90dde`
 
-The application uses only the latest `ethnicity=overall` row for the selected dataset sex and labels it as an all-age crude population rate.
+The assessment uses only the latest `ethnicity=overall` row for the selected dataset sex and labels
+it as an all-age crude population rate. The welcome charts derive their annual sex series and latest
+ethnicity rates from this same checksum-verified snapshot; no separate processed runtime artifact is
+trusted.
 
-## Identified sources not enabled
+## WHO evidence inventory
+
+### Identified indicators not enabled
 
 The following WHO indicators are openly licensed candidates for future Malaysian population context. They are inventory entries only: no snapshot, retrieval date, checksum, feature, threshold, or recommendation is registered, so the runtime keeps them disabled.
 
@@ -65,15 +72,66 @@ The following WHO indicators are openly licensed candidates for future Malaysian
 
 These indicators describe populations aged 15 years and older. They do not support a personal health risk, a middle-age-specific threshold, or a user-level recommendation.
 
-### Mentor-approved source sets awaiting implementation
+### Enabled: WHO tobacco harm
 
-The mentor accepted the CC BY-NC-SA 3.0 IGO licence for three WHO candidate sets. They are
-registered as `approved`, but remain disabled because verified local snapshots and feature-specific
-rules or recommendation content have not been added:
+`raw/who_tobacco_health_effects_2019.pdf`
 
-- WHO Global Health Estimates for `age_sex_cause_context`;
-- WHO STEPS for `lifestyle_evidence_rules`; and
-- relevant WHO health guidelines for `lifestyle_recommendations`.
+- Publisher: World Health Organization
+- Publication: *Tobacco is deadly in any form*, `WHO/NMH/PND/19.1`
+- Official snapshot URL: https://iris.who.int/server/api/core/bitstreams/5de314af-ed79-436a-b08c-50d05c66746d/content
+- Licence: CC BY-NC-SA 3.0 IGO
+- Data as of: 2019
+- Retrieved: 2026-08-08
+- SHA-256: `d3e208a9ca76e619c38664a8a9e44c54f49366d6b335ca5e17b9ae5b61f9cf87`
+- Enabled feature: `tobacco_lifestyle_guidance`
+
+The registered fixed observation uses this source only for the supported associations with heart
+disease, stroke, lung disease, and cancer. Runtime validation requires the registered checksum, a
+parseable unencrypted PDF, and the expected cardiovascular, lung-cancer, and chronic-lung-disease
+content markers.
+
+### Enabled: WHO tobacco cessation guideline
+
+`raw/who_tobacco_cessation_guideline_2024.pdf`
+
+- Publisher: World Health Organization
+- Publication: *WHO clinical treatment guideline for tobacco cessation in adults*
+- Official snapshot URL: https://iris.who.int/server/api/core/bitstreams/2deb01bc-1be9-4e9c-b113-5efbb67780c7/content
+- Licence: CC BY-NC-SA 3.0 IGO
+- Data as of: 2024-07-02
+- Retrieved: 2026-08-08
+- SHA-256: `2bdff1fbebaf93742665600434c43a5f474cb828c5f333a04187d362e41aafa7`
+- Enabled feature: `tobacco_lifestyle_guidance`
+
+This source supports the limited **Make a quit plan** action. Runtime validation requires a
+parseable unencrypted PDF and the expected guideline title and behavioural-support content. The
+observation and action bundle is enabled only when both guidance PDFs pass these checks.
+
+### Enabled: WHO Global Health Estimates 2021
+
+`raw/who_ghe2021_deaths_bycountry_2021.xlsx`
+
+- Publisher: World Health Organization
+- Dataset: *Global Health Estimates 2021: Deaths by Cause, Age, Sex, by Country and by Region, 2000-2021*
+- Official direct download: https://cdn.who.int/media/docs/default-source/gho-documents/global-health-estimates/ghe2021_deaths_bycountry_2021.xlsx?sfvrsn=91763f5c_5
+- Licence: CC BY-NC-SA 3.0 IGO
+- Data as of: 2021
+- Retrieved: 2026-08-08
+- SHA-256: `1f593b791db8a9408fdce1973ef2b16b4cd5c9cf8e1838b661e0be9ffa5b7418`
+- Enabled feature: `tobacco_heart_disease_context`
+
+The tobacco evidence module requires the approved `All ages` sheet dimensions, then reads `Persons`,
+GHE code `1130`, `Ischaemic heart disease`, and country `MYS`. It requires the approved source value
+`41.505511568815798` thousand before returning the Malaysia 2021 estimate. Failure omits only the
+matched statistic; it does not remove an otherwise valid tobacco observation or quit action.
+
+### Approved but not enabled: WHO STEPS
+
+The mentor accepted the CC BY-NC-SA 3.0 IGO licence for WHO STEPS. It remains registered as
+`approved`, but disabled because a verified local snapshot and feature-specific rules have not been
+added:
+
+- WHO STEPS for `lifestyle_evidence_rules`.
 
 Approval records the completed licence decision only. These sources cannot activate until every
 remaining activation condition above is completed.

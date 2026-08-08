@@ -12,6 +12,8 @@ import {
   Filler,
 } from 'chart.js'
 import { Line, Bar } from 'react-chartjs-2'
+import { SourceReferences } from '../SourceReferences'
+import { Button } from '../ui'
 import {
   fetchPopulationTrends,
   type PopulationTrends,
@@ -145,54 +147,42 @@ function EthnicityChart({
   )
 }
 
-function StatsSlide({ data }: { data: PopulationTrends['stats'] }) {
-  return (
-    <div className="carousel-stats">
-      <div className="stats-grid">
-        <div className="stat-item">
-          <span className="stat-value">{data.female2024?.rate ?? '—'}</span>
-          <span className="stat-label">Female 2024</span>
-          <span className="stat-unit">per 1,000</span>
-        </div>
-        <div className="stat-item">
-          <span className="stat-value">{data.male2024?.rate ?? '—'}</span>
-          <span className="stat-label">Male 2024</span>
-          <span className="stat-unit">per 1,000</span>
-        </div>
-        <div className="stat-item">
-          <span className="stat-value">2000–2024</span>
-          <span className="stat-label">Time span</span>
-          <span className="stat-unit">25 years</span>
-        </div>
-      </div>
-      <p className="stat-source">
-        {data.dataSource} · {data.licence}
-      </p>
-    </div>
-  )
-}
-
 export function DataCarousel() {
   const [trends, setTrends] = useState<PopulationTrends | null>(null)
+  const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'error'>(
+    'loading',
+  )
   const [active, setActive] = useState<SlideId>('trend')
   const [visible, setVisible] = useState(false)
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const [reducedMotion, setReducedMotion] = useState(false)
   const mountedRef = useRef(true)
+  const containerRef = useRef<HTMLDivElement | null>(null)
 
-  useEffect(() => {
-    mountedRef.current = true
+  const loadTrends = useCallback(() => {
+    setLoadStatus('loading')
     fetchPopulationTrends()
       .then((data) => {
-        if (mountedRef.current) setTrends(data)
+        if (!mountedRef.current) return
+        setTrends(data)
+        setLoadStatus('ready')
       })
-      .catch(() => {})
-    return () => {
-      mountedRef.current = false
-    }
+      .catch(() => {
+        if (!mountedRef.current) return
+        setTrends(null)
+        setLoadStatus('error')
+      })
   }, [])
 
   useEffect(() => {
-    const el = document.querySelector('.carousel-container')
+    mountedRef.current = true
+    loadTrends()
+    return () => {
+      mountedRef.current = false
+    }
+  }, [loadTrends])
+
+  useEffect(() => {
+    const el = containerRef.current
     if (!el) return
     const obs = new IntersectionObserver(
       ([entry]) => {
@@ -203,6 +193,15 @@ export function DataCarousel() {
     )
     obs.observe(el)
     return () => obs.disconnect()
+  }, [trends])
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const updatePreference = () => setReducedMotion(media.matches)
+    updatePreference()
+    media.addEventListener('change', updatePreference)
+    return () => media.removeEventListener('change', updatePreference)
   }, [])
 
   const advance = useCallback(() => {
@@ -213,23 +212,38 @@ export function DataCarousel() {
   }, [])
 
   useEffect(() => {
-    if (!visible) return
-    timerRef.current = setInterval(advance, INTERVAL_MS)
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current)
-    }
-  }, [visible, advance])
+    if (!visible || reducedMotion) return
+    const timer = setInterval(advance, INTERVAL_MS)
+    return () => clearInterval(timer)
+  }, [visible, reducedMotion, active, advance])
 
   const goTo = (slide: SlideId) => {
     setActive(slide)
-    if (timerRef.current) clearInterval(timerRef.current)
-    timerRef.current = setInterval(advance, INTERVAL_MS)
   }
 
-  if (!trends) return null
+  if (loadStatus === 'loading') {
+    return (
+      <div className="carousel-container">
+        <p role="status">{messages.welcome.populationChartsLoading}</p>
+      </div>
+    )
+  }
+
+  if (loadStatus === 'error' || !trends) {
+    return (
+      <div className="carousel-container">
+        <div className="notice notice-warning" role="alert">
+          <p>{messages.welcome.populationChartsUnavailable}</p>
+          <Button variant="secondary" type="button" onClick={loadTrends}>
+            {messages.welcome.populationChartsRetry}
+          </Button>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="carousel-container">
+    <div className="carousel-container" ref={containerRef}>
       <div className="carousel-header">
         <span className="carousel-pill">
           {messages.welcome.eyebrow}
@@ -242,7 +256,7 @@ export function DataCarousel() {
         >
           <div className="carousel-panel-inner">
             <p className="carousel-slide-label">
-              Malaysia Crude Death Rate · 2000–2024
+              Malaysia Crude Death Rate · {trends.trendStartYear}–{trends.trendEndYear}
             </p>
             <div className="carousel-chart">
               <TrendChart data={trends.trend} />
@@ -259,14 +273,19 @@ export function DataCarousel() {
         >
           <div className="carousel-panel-inner">
             <p className="carousel-slide-label">
-              Crude Death Rate by Ethnicity · 2024
+              Crude Death Rate by Ethnicity · {trends.ethnicityYear}
             </p>
             <div className="carousel-chart">
-              <EthnicityChart data={trends.ethnicity2024} />
+              <EthnicityChart data={trends.ethnicityRates} />
             </div>
           </div>
         </div>
       </div>
+
+      <SourceReferences
+        sourceIds={[trends.source.id]}
+        sources={[trends.source]}
+      />
 
       <div className="carousel-dots">
         {SLIDES.map((slide) => (

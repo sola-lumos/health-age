@@ -52,12 +52,16 @@ export function ChooseActionScreen({
               >
                 <strong>{recommendation.title}</strong>
                 <span>{recommendation.explanation}</span>
-                <span className="steps-label">Practical steps</span>
-                <ol>
-                  {recommendation.steps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
+                {recommendation.steps.length ? (
+                  <>
+                    <span className="steps-label">Practical steps</span>
+                    <ol>
+                      {recommendation.steps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ol>
+                  </>
+                ) : null}
                 <SourceReferences
                   sourceIds={recommendation.source_ids}
                   sources={sources}
