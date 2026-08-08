@@ -50,6 +50,8 @@ export const messages = {
     alcoholDays: 'Days with alcohol in a usual week',
     physicalActivityDays: 'Days with physical activity in a usual week',
     fruitVegetableServings: 'Fruit and vegetable servings on a usual day',
+    fruitVegetableServingsHint:
+      '1 serving ≈ 1 medium fruit or ½ cup cooked vegetables. WHO recommends ≥5 servings/day.',
     sugaryDrinkDays: 'Days with sugary drinks in a usual week',
     submit: 'Review my context',
     ageError: 'Enter an age from 40 to 60.',

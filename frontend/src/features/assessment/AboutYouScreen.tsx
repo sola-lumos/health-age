@@ -181,6 +181,7 @@ export function AboutYouScreen({
             <Input
               id="fruit-vegetable-servings"
               label={messages.assessment.fruitVegetableServings}
+              hint={messages.assessment.fruitVegetableServingsHint}
               type="number"
               inputMode="decimal"
               min="0"

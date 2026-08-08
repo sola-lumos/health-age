@@ -123,7 +123,6 @@ describe('public journey', () => {
       'Tobacco use status',
       'Days with alcohol in a usual week',
       'Days with physical activity in a usual week',
-      'Fruit and vegetable servings on a usual day',
       'Days with sugary drinks in a usual week',
     ]) {
       expect(screen.getByLabelText(label)).not.toHaveAttribute('aria-describedby')
