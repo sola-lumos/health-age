@@ -12,6 +12,9 @@ Use this file as a routing index. Read only the controlling documents relevant t
 | Original requirements, course mapping, and detailed decision rationale | `docs/superpowers/specs/2026-08-02-middle-age-health-action-design.md` |
 | Local setup, execution, integration review, and verification commands | `localtesting.md` |
 | Dataset provenance and controlled snapshot updates | `backend/datasets/README.md` |
+| Database schema, lineage, and persistence boundaries | `docs/database-design.md` |
+| Data acquisition, quality, retention, security, and responsibilities | `docs/DATA_MANAGEMENT_PLAN.md` |
+| Hosted PostgreSQL deployment and migration | `docs/deployment/vercel-postgresql.md` |
 | Runtime source approval and feature gates | `backend/datasets/sources.json` |
 | Latest recorded evidence and unresolved gaps | `docs/verification/2026-08-08-vercel-deployment.md` |
 | Short human project entry point | `README.md` |

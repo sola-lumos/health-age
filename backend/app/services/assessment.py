@@ -1,3 +1,4 @@
+from app.db.repositories import MortalityRepository
 from app.models.assessment import (
     AssessmentRequest,
     AssessmentResponse,
@@ -9,10 +10,18 @@ from app.services.source_registry import SourceRegistry
 from app.services.tobacco_evidence import tobacco_evidence
 
 
-def assess(request: AssessmentRequest, registry: SourceRegistry) -> AssessmentResponse:
+def assess(
+    request: AssessmentRequest,
+    registry: SourceRegistry,
+    mortality_repository: MortalityRepository,
+) -> AssessmentResponse:
     tobacco = tobacco_evidence(request.lifestyle_answers.tobacco_use, registry)
     return AssessmentResponse(
-        population_context=mortality_context(registry, request.dataset_sex),
+        population_context=mortality_context(
+            registry,
+            request.dataset_sex,
+            mortality_repository,
+        ),
         lifestyle_flags=tobacco.lifestyle_flags,
         population_statistics=tobacco.population_statistics,
         recommendations=tobacco.recommendations,

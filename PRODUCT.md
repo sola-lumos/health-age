@@ -36,7 +36,7 @@ These invariants require an explicit product decision before they can change:
 | Choice | Show all enabled observations separately; the user chooses the first action. Health-action and savings-behaviour choices remain independent. |
 | Savings | Offer only tobacco products, alcohol, and sugary drinks that the user reported currently using. |
 | Persistence | Store one versioned goal in the current browser. Never persist raw assessment answers. |
-| Infrastructure | No account, database or other server persistence, analytics tracker, scraping, or runtime dependency on an external data service. |
+| Infrastructure | PostgreSQL stores governed public datasets and ingestion metadata only. There are no accounts, server-persisted user inputs, analytics trackers, scraping, or runtime third-party data calls. |
 | Language | English for the prototype, with copy structured for future Bahasa Malaysia translation. |
 
 ## Terminology and claims
@@ -133,7 +133,7 @@ Validation rules:
 
 The browser may store one versioned goal containing the chosen action, weekly target, target date, and optional savings snapshot. Saving replaces the previous goal.
 
-- Raw assessment answers stay in the current session and are never stored.
+- Raw assessment answers stay in the current session and are never stored in PostgreSQL.
 - A storage failure leaves the calculated result and goal visible for the session and explains that persistence failed.
 - There are no accounts, cross-device synchronisation, progress history, or simultaneous goals.
 - Assessment and financial values are not used for analytics, advertising, or external submission.
@@ -148,7 +148,7 @@ Stop and obtain a deliberate product decision before implementing:
 - new demographic, lifestyle, medical, or financial inputs;
 - new financial categories or a combined financial headline;
 - a change that combines population, lifestyle, recommendation, or financial outputs;
-- accounts, any database or other server persistence, synchronisation, history, or multiple goals;
+- accounts, persistence of user inputs or goals, synchronisation, history, or multiple goals;
 - Bahasa Malaysia or another locale;
 - analytics, advertising, or external runtime integrations;
 - scraping or a relaxation of source, licence, snapshot, or checksum rules; or

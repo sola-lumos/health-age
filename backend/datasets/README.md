@@ -25,6 +25,13 @@ evidence must never enable a fallback claim, inferred threshold, or model-genera
 
 Runtime requests use committed snapshots only. Updating evidence is a controlled developer operation, not an application feature.
 
+## Governed PostgreSQL load
+
+Approved snapshots are validated and loaded into PostgreSQL by `app.ingestion.cli`. The load records
+the source, immutable dataset version, checksum, quality results, ingestion run, feature links, and
+cleaned observations. Runtime requests never trigger acquisition or ingestion. Run Alembic and the
+controlled ingestion command as documented in `docs/deployment/vercel-postgresql.md`.
+
 ## Enabled snapshots
 
 ### OpenDOSM mortality by sex and ethnicity

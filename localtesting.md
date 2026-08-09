@@ -112,6 +112,21 @@ npm audit
 
 ## Review the production package locally
 
+## PostgreSQL migration and ingestion
+
+Configure a disposable or managed PostgreSQL database, then run:
+
+```bash
+cd backend
+export DATABASE_URL='postgresql+psycopg://USER:PASSWORD@HOST:PORT/DATABASE'
+uv run alembic upgrade head
+uv run python -m app.ingestion.cli
+uv run python -m app.ingestion.cli  # must report idempotent=True
+```
+
+For the real integration test, set `DATABASE_TEST_URL` to a migrated and ingested non-production
+database. Never point tests at Production.
+
 Build the frontend first, then start FastAPI. FastAPI detects `frontend/dist` and serves it at `http://127.0.0.1:8000/` while keeping `/api/*` and `/docs` available.
 
 ```bash

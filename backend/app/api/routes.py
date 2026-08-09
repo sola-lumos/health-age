@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Request
 
+from app.db.repositories import MortalityRepository
 from app.main import APP_VERSION
 from app.models.assessment import AssessmentRequest, AssessmentResponse
 from app.models.population_trends import PopulationTrendsResponse
@@ -39,7 +40,8 @@ def population_trends(request: Request) -> PopulationTrendsResponse:
 @router.post("/assessment", response_model=AssessmentResponse)
 def assessment(payload: AssessmentRequest, request: Request) -> AssessmentResponse:
     registry: SourceRegistry = request.app.state.source_registry
-    return assess(payload, registry)
+    mortality_repository: MortalityRepository = request.app.state.mortality_repository
+    return assess(payload, registry, mortality_repository)
 
 
 @router.post("/savings", response_model=SavingsResponse)

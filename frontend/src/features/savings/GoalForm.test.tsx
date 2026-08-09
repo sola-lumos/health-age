@@ -88,7 +88,7 @@ describe('goal form', () => {
   it('keeps a valid goal in memory when browser storage is unavailable', async () => {
     const user = userEvent.setup()
     const onGoalSaved = vi.fn()
-    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('Blocked', 'SecurityError')
     })
     render(<GoalForm action={action} onGoalSaved={onGoalSaved} />)

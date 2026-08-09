@@ -24,6 +24,8 @@ flowchart LR
     Routes --> Trends["Population-trends module"]
     Assessment --> Registry["Evidence registry module"]
     Assessment --> Mortality["Mortality-context module"]
+    Mortality --> Repository["Mortality repository"]
+    Repository --> Postgres["PostgreSQL governed datasets"]
     Trends --> Registry
     Registry --> Snapshots["Versioned local snapshots"]
     Journey --> Goal["Goal-storage module"]
@@ -39,9 +41,13 @@ flowchart LR
 - Vercel production: one same-origin FastAPI function serves the compiled React application and
   the existing API routes.
 - Goal persistence: browser `localStorage` only.
+- Governed dataset persistence: PostgreSQL through SQLAlchemy repositories and Alembic migrations.
 - Evidence storage: versioned local CSV, Parquet, JSON, PDF, or XLSX snapshots obtained through official APIs or direct downloads.
 
-PostgreSQL, Cloudflare, accounts, analytics, and runtime third-party data calls are not part of the current architecture. Adding one requires the product decision described in `PRODUCT.md` and a corresponding architecture change.
+PostgreSQL is limited to public dataset provenance, versions, quality results, ingestion runs,
+feature links, and cleaned observations. It never stores assessment answers, financial inputs, or
+browser goals. Cloudflare, accounts, analytics, and runtime third-party data calls are not part of
+the current architecture.
 
 ## Vercel deployment boundary
 
@@ -68,7 +74,7 @@ Deployment threat model:
 - the function filesystem and bundled, checksum-verified evidence snapshots are read-only at
   runtime, and no user-upload or arbitrary-file path enters the PDF or workbook parsers;
 - assessment and savings inputs remain untrusted, schema-validated, session-only data;
-- no deployment secret is required by the current application; and
+- `DATABASE_URL` is the only database runtime secret and must use a TLS-enabled pooled endpoint in hosted environments; and
 - Vercel and FastAPI apply the same content-security, frame, referrer, permissions, and
   content-type policy to browser and API responses, while FastAPI keeps request identifiers and
   no-store API caching.
@@ -96,6 +102,7 @@ A module should hide substantial behaviour behind a small interface. Tests and c
 | Tobacco evidence | Tobacco-use answer plus registry to immutable tobacco outputs | `backend/app/services/tobacco_evidence.py` owns the exact current-use trigger, fixed evidence-backed observation and quit action, parsed PDF identity/content checks, and WHO GHE workbook extraction. It is an explicit rule, not a generic inference engine. |
 | Evidence registry | Active attribution listing, internal feature availability, and verified snapshot lookup | `backend/app/services/source_registry.py` hides manifest parsing, approval, path safety, snapshot existence, checksum verification, and inactive inventory entries. It fails closed. |
 | Mortality context | Registry plus dataset sex to `PopulationContext` | `backend/app/services/mortality.py` owns snapshot parsing and visible limitations. Parsing details remain internal. |
+| Dataset database | `MortalityRepository` plus governed ingestion commands | `backend/app/db/` hides SQLAlchemy access; `backend/app/ingestion/` validates and transactionally loads approved snapshots. With no `DATABASE_URL`, local development and tests use the checksum-gated snapshot adapter. Hosted Preview and Production must configure PostgreSQL. |
 | Population trends | Registry to `PopulationTrendsResponse` | `backend/app/services/population_trends.py` derives chart series and attribution from the same approved, checksum-verified mortality snapshot. Invalid or incompatible data returns no chart response; the route exposes only a generic unavailable error. |
 | Savings | `SavingsRequest → SavingsResponse` | `backend/app/services/savings.py` is a pure in-process module using decimal arithmetic and half-up cent rounding. It needs no adapter. |
 | Goal persistence | Load and save `ActiveGoalV1` | `frontend/src/services/goalStorage.ts` owns version and required-core-field validation plus failure recovery. Browser `Storage` and injected test storage are the two adapters at this seam. |

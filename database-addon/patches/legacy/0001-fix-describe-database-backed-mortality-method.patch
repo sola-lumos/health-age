@@ -1,0 +1,39 @@
+From a57dfecf126bb21293fca3bf63c5a5b744004417 Mon Sep 17 00:00:00 2001
+From: Sola <sola_1107@163.com>
+Date: Sun, 9 Aug 2026 17:44:49 +0800
+Subject: [PATCH] fix: describe database-backed mortality method
+
+---
+ frontend/src/App.test.tsx  | 2 +-
+ frontend/src/content/en.ts | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/frontend/src/App.test.tsx b/frontend/src/App.test.tsx
+index 1192cea..914f9ac 100644
+--- a/frontend/src/App.test.tsx
++++ b/frontend/src/App.test.tsx
+@@ -274,7 +274,7 @@ describe('public journey', () => {
+     ).toBeInTheDocument()
+     expect(screen.queryByText(/maintenance guidance:/i)).not.toBeInTheDocument()
+     expect(
+-      screen.getByText(/filters to the selected dataset sex and the overall row/i),
++      screen.getByText(/loads cleaned observations into the governed database/i),
+     ).toBeInTheDocument()
+     expect(
+       screen.getByRole('link', { name: /annual deaths by sex and ethnicity/i }),
+diff --git a/frontend/src/content/en.ts b/frontend/src/content/en.ts
+index 146a2b4..9ec9743 100644
+--- a/frontend/src/content/en.ts
++++ b/frontend/src/content/en.ts
+@@ -88,7 +88,7 @@ export const messages = {
+       'Maintenance guidance: keep a simple weekly note of the habits you already follow and carry forward routines that feel sustainable. This does not add an evidence-supported health recommendation.',
+     mortalityMethodLabel: 'Local method',
+     mortalityMethod:
+-      'The backend reads the checksum-verified local CSV snapshot, filters to the selected dataset sex and the overall row, then displays the most recent crude rate supplied by the source. It does not calculate personal risk.',
++      'A controlled pipeline verifies the official snapshot, preserves its provenance, and loads cleaned observations into the governed database. The backend selects the latest overall rate for the dataset sex. It does not calculate personal risk.',
+     separation:
+       'Population context and lifestyle observations are separate. Nothing here ranks your risks or estimates your personal probability.',
+     choose: 'Choose my first action',
+-- 
+2.50.1 (Apple Git-155)
+

@@ -1,4 +1,5 @@
 import logging
+import os
 from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
@@ -20,8 +21,12 @@ LOGGER = logging.getLogger("middle_age_health_action.requests")
 def create_app(
     source_manifest_path: Path | None = None,
     frontend_dist_path: Path | None = None,
+    database_url: str | None = None,
+    mortality_repository=None,
 ) -> FastAPI:
     from app.api.routes import router
+    from app.database import create_database_resources
+    from app.db.repositories import PostgresMortalityRepository, SnapshotMortalityRepository
     from app.services.source_registry import SourceRegistry
 
     application = FastAPI(
@@ -31,6 +36,21 @@ def create_app(
     application.state.source_registry = SourceRegistry(
         source_manifest_path or DEFAULT_MANIFEST_PATH
     )
+    configured_database_url = database_url or os.environ.get("DATABASE_URL")
+    if mortality_repository is not None:
+        application.state.mortality_repository = mortality_repository
+        application.state.database_resources = None
+    elif configured_database_url:
+        resources = create_database_resources(configured_database_url)
+        application.state.database_resources = resources
+        application.state.mortality_repository = PostgresMortalityRepository(
+            resources.session_factory
+        )
+    else:
+        application.state.database_resources = None
+        application.state.mortality_repository = SnapshotMortalityRepository(
+            application.state.source_registry
+        )
 
     @application.middleware("http")
     async def request_metadata(request: Request, call_next):

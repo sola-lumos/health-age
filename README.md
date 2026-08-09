@@ -9,12 +9,14 @@ A simple educational prototype for Malaysian adults aged 40–60. MAHA keeps pop
 - `ARCHITECTURE.md` — current system shape, module interfaces, persistence, and security contract.
 - `DESIGN.md` — current UI styling, interaction, responsive, and accessibility contract.
 - `frontend/` — React, Vite, TypeScript, UI tests, and browser-only goal storage.
-- `backend/` — FastAPI validation, source gates, population context, savings calculation, API tests, and the locked `uv`/Ruff toolchain.
+- `backend/` — FastAPI validation, PostgreSQL dataset persistence, governed ingestion, source gates, population context, savings calculation, API tests, and the locked `uv`/Ruff toolchain.
 - `backend/datasets/` — openly licensed snapshots plus the source and licence registry.
 - `docs/prototypes/` — approved mentor-facing visual prototype.
 - `docs/superpowers/specs/` — approved product and technical design.
 - `docs/planning/` — implementation plan, decisions, and verification log.
 - `docs/verification/` — current test evidence and mentor-review screenshots.
+- `docs/DATA_MANAGEMENT_PLAN.md` — acquisition, quality, retention, security, and data-governance plan.
+- `docs/database-design.md` — PostgreSQL schema, lineage, repository, and migration design.
 - `localtesting.md` — controlling local setup, run, review, and test instructions.
 
 ## Current evidence boundary
