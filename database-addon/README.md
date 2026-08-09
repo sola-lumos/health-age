@@ -9,7 +9,8 @@ reuse, audit, and adaptation.
 
 The packaged implementation has been tested with PostgreSQL 17:
 
-- Alembic created all six governed tables;
+- Alembic `0001` created six data-governance tables and `0002` added `evidence_rule` and
+  `recommendation` to align the physical schema with Kuan's conceptual ERD;
 - the controlled pipeline loaded 525 OpenDOSM mortality observations;
 - the second load returned `idempotent=True`;
 - the database-backed assessment integration test passed;

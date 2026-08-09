@@ -20,6 +20,10 @@ An isolated PostgreSQL 17 container was used as a disposable non-production data
 - The database-backed assessment integration test passed and returned the female 2024 rate `5.3`.
 - No assessment answer, financial input, account, or browser goal table exists.
 
+Follow-up migration `20260809_0002` added governed `evidence_rule` and `recommendation` tables to
+match Kuan's conceptual ERD while keeping all user/session entities out of PostgreSQL. The model
+constraint tests and generated PostgreSQL migration SQL passed.
+
 ## Automated verification
 
 - Backend Ruff lint: passed.

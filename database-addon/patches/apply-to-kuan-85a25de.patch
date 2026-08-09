@@ -13,7 +13,7 @@ index 56d6038..34a2719 100644
  | Latest recorded evidence and unresolved gaps | `docs/verification/2026-08-08-vercel-deployment.md` |
  | Short human project entry point | `README.md` |
 diff --git a/ARCHITECTURE.md b/ARCHITECTURE.md
-index 5da3741..ee1b1fb 100644
+index 5da3741..0a4c95b 100644
 --- a/ARCHITECTURE.md
 +++ b/ARCHITECTURE.md
 @@ -24,6 +24,8 @@ flowchart LR
@@ -34,7 +34,7 @@ index 5da3741..ee1b1fb 100644
  
 -PostgreSQL, Cloudflare, accounts, analytics, and runtime third-party data calls are not part of the current architecture. Adding one requires the product decision described in `PRODUCT.md` and a corresponding architecture change.
 +PostgreSQL is limited to public dataset provenance, versions, quality results, ingestion runs,
-+feature links, and cleaned observations. It never stores assessment answers, financial inputs, or
++feature links, governed evidence rules and recommendations, and cleaned observations. It never stores assessment answers, financial inputs, or
 +browser goals. Cloudflare, accounts, analytics, and runtime third-party data calls are not part of
 +the current architecture.
  
@@ -108,6 +108,339 @@ index da402c8..bbb844e 100644
  - `localtesting.md` — controlling local setup, run, review, and test instructions.
  
  ## Current evidence boundary
+diff --git a/backend/.env.example b/backend/.env.example
+new file mode 100644
+index 0000000..b4f3cf4
+--- /dev/null
++++ b/backend/.env.example
+@@ -0,0 +1,2 @@
++# Use a pooled TLS endpoint for hosted/serverless deployments.
++DATABASE_URL=postgresql+psycopg://app_user:change-me@localhost:5432/middle_age_health_action
+diff --git a/backend/alembic.ini b/backend/alembic.ini
+new file mode 100644
+index 0000000..ff1aa6e
+--- /dev/null
++++ b/backend/alembic.ini
+@@ -0,0 +1,38 @@
++[alembic]
++script_location = %(here)s/alembic
++prepend_sys_path = .
++path_separator = os
++
++[loggers]
++keys = root,sqlalchemy,alembic
++
++[handlers]
++keys = console
++
++[formatters]
++keys = generic
++
++[logger_root]
++level = WARN
++handlers = console
++qualname =
++
++[logger_sqlalchemy]
++level = WARN
++handlers =
++qualname = sqlalchemy.engine
++
++[logger_alembic]
++level = INFO
++handlers =
++qualname = alembic
++
++[handler_console]
++class = StreamHandler
++args = (sys.stderr,)
++level = NOTSET
++formatter = generic
++
++[formatter_generic]
++format = %(levelname)-5.5s [%(name)s] %(message)s
++datefmt = %H:%M:%S
+diff --git a/backend/alembic/env.py b/backend/alembic/env.py
+new file mode 100644
+index 0000000..eace0c0
+--- /dev/null
++++ b/backend/alembic/env.py
+@@ -0,0 +1,48 @@
++from logging.config import fileConfig
++
++from sqlalchemy import engine_from_config, pool
++
++from alembic import context
++from app.database import database_url_from_environment
++from app.db.models import Base
++
++config = context.config
++if config.config_file_name is not None:
++    fileConfig(config.config_file_name)
++
++config.set_main_option("sqlalchemy.url", database_url_from_environment())
++target_metadata = Base.metadata
++
++
++def run_migrations_offline() -> None:
++    context.configure(
++        url=config.get_main_option("sqlalchemy.url"),
++        target_metadata=target_metadata,
++        literal_binds=True,
++        dialect_opts={"paramstyle": "named"},
++        compare_type=True,
++    )
++    with context.begin_transaction():
++        context.run_migrations()
++
++
++def run_migrations_online() -> None:
++    connectable = engine_from_config(
++        config.get_section(config.config_ini_section, {}),
++        prefix="sqlalchemy.",
++        poolclass=pool.NullPool,
++    )
++    with connectable.connect() as connection:
++        context.configure(
++            connection=connection,
++            target_metadata=target_metadata,
++            compare_type=True,
++        )
++        with context.begin_transaction():
++            context.run_migrations()
++
++
++if context.is_offline_mode():
++    run_migrations_offline()
++else:
++    run_migrations_online()
+diff --git a/backend/alembic/script.py.mako b/backend/alembic/script.py.mako
+new file mode 100644
+index 0000000..e848d9e
+--- /dev/null
++++ b/backend/alembic/script.py.mako
+@@ -0,0 +1,25 @@
++"""${message}
++
++Revision ID: ${up_revision}
++Revises: ${down_revision | comma,n}
++Create Date: ${create_date}
++"""
++
++from collections.abc import Sequence
++
++from alembic import op
++import sqlalchemy as sa
++${imports if imports else ""}
++
++revision: str = ${repr(up_revision)}
++down_revision: str | None = ${repr(down_revision)}
++branch_labels: str | Sequence[str] | None = ${repr(branch_labels)}
++depends_on: str | Sequence[str] | None = ${repr(depends_on)}
++
++
++def upgrade() -> None:
++    ${upgrades if upgrades else "pass"}
++
++
++def downgrade() -> None:
++    ${downgrades if downgrades else "pass"}
+diff --git a/backend/alembic/versions/20260809_0001_initial_database.py b/backend/alembic/versions/20260809_0001_initial_database.py
+new file mode 100644
+index 0000000..c61d1b4
+--- /dev/null
++++ b/backend/alembic/versions/20260809_0001_initial_database.py
+@@ -0,0 +1,190 @@
++"""Create governed dataset tables.
++
++Revision ID: 20260809_0001
++Revises: None
++Create Date: 2026-08-09
++"""
++
++from collections.abc import Sequence
++
++import sqlalchemy as sa
++
++from alembic import op
++
++revision: str = "20260809_0001"
++down_revision: str | None = None
++branch_labels: str | Sequence[str] | None = None
++depends_on: str | Sequence[str] | None = None
++
++
++def upgrade() -> None:
++    op.create_table(
++        "dataset_source",
++        sa.Column("id", sa.String(length=120), nullable=False),
++        sa.Column("title", sa.String(length=500), nullable=False),
++        sa.Column("publisher", sa.String(length=255), nullable=False),
++        sa.Column("landing_page_url", sa.Text(), nullable=True),
++        sa.Column("download_url", sa.Text(), nullable=True),
++        sa.Column("licence", sa.String(length=255), nullable=False),
++        sa.Column("approval_status", sa.String(length=40), nullable=False),
++        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
++        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
++        sa.CheckConstraint(
++            "approval_status IN ('approved', 'pending_mentor_approval', "
++            "'identified_not_snapshotted', 'rejected')",
++            name=op.f("ck_dataset_source_approval_status"),
++        ),
++        sa.PrimaryKeyConstraint("id", name="pk_dataset_source"),
++    )
++    op.create_table(
++        "dataset_version",
++        sa.Column("id", sa.BigInteger(), autoincrement=True, nullable=False),
++        sa.Column("source_id", sa.String(length=120), nullable=False),
++        sa.Column("data_as_of", sa.String(length=100), nullable=True),
++        sa.Column("retrieved_at", sa.Date(), nullable=True),
++        sa.Column("sha256", sa.String(length=64), nullable=False),
++        sa.Column("snapshot_path", sa.Text(), nullable=False),
++        sa.Column("status", sa.String(length=20), nullable=False),
++        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
++        sa.CheckConstraint(
++            "status IN ('staged', 'active', 'rejected', 'superseded')",
++            name=op.f("ck_dataset_version_status"),
++        ),
++        sa.ForeignKeyConstraint(
++            ["source_id"], ["dataset_source.id"], name="fk_dataset_version_source_id_dataset_source"
++        ),
++        sa.PrimaryKeyConstraint("id", name="pk_dataset_version"),
++        sa.UniqueConstraint("sha256", name="uq_dataset_version_sha256"),
++    )
++    op.create_index("ix_dataset_version_source_id", "dataset_version", ["source_id"])
++    op.create_table(
++        "feature_source_link",
++        sa.Column("source_id", sa.String(length=120), nullable=False),
++        sa.Column("feature_id", sa.String(length=120), nullable=False),
++        sa.Column("enabled", sa.Boolean(), nullable=False),
++        sa.ForeignKeyConstraint(
++            ["source_id"],
++            ["dataset_source.id"],
++            name="fk_feature_source_link_source_id_dataset_source",
++            ondelete="CASCADE",
++        ),
++        sa.PrimaryKeyConstraint("source_id", "feature_id", name="pk_feature_source_link"),
++    )
++    op.create_table(
++        "ingestion_run",
++        sa.Column("id", sa.Uuid(), nullable=False),
++        sa.Column("dataset_version_id", sa.BigInteger(), nullable=False),
++        sa.Column("pipeline_version", sa.String(length=50), nullable=False),
++        sa.Column("status", sa.String(length=20), nullable=False),
++        sa.Column("started_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
++        sa.Column("completed_at", sa.DateTime(timezone=True), nullable=True),
++        sa.Column("rows_read", sa.Integer(), nullable=False),
++        sa.Column("rows_loaded", sa.Integer(), nullable=False),
++        sa.Column("rows_rejected", sa.Integer(), nullable=False),
++        sa.Column("error_message", sa.Text(), nullable=True),
++        sa.CheckConstraint(
++            "status IN ('running', 'succeeded', 'failed')",
++            name=op.f("ck_ingestion_run_status"),
++        ),
++        sa.ForeignKeyConstraint(
++            ["dataset_version_id"],
++            ["dataset_version.id"],
++            name="fk_ingestion_run_dataset_version_id_dataset_version",
++        ),
++        sa.PrimaryKeyConstraint("id", name="pk_ingestion_run"),
++        sa.UniqueConstraint(
++            "dataset_version_id",
++            "pipeline_version",
++            name="uq_ingestion_run_version_pipeline",
++        ),
++    )
++    op.create_index("ix_ingestion_run_dataset_version_id", "ingestion_run", ["dataset_version_id"])
++    op.create_table(
++        "mortality_observation",
++        sa.Column("id", sa.BigInteger(), autoincrement=True, nullable=False),
++        sa.Column("dataset_version_id", sa.BigInteger(), nullable=False),
++        sa.Column("observation_date", sa.Date(), nullable=False),
++        sa.Column("sex", sa.String(length=10), nullable=False),
++        sa.Column("ethnicity", sa.String(length=50), nullable=False),
++        sa.Column("death_count", sa.Numeric(precision=18, scale=3), nullable=True),
++        sa.Column("rate_per_thousand", sa.Numeric(precision=12, scale=4), nullable=True),
++        sa.CheckConstraint(
++            "sex IN ('both', 'female', 'male')",
++            name=op.f("ck_mortality_observation_sex"),
++        ),
++        sa.CheckConstraint(
++            "death_count IS NULL OR death_count >= 0",
++            name=op.f("ck_mortality_observation_death_count"),
++        ),
++        sa.CheckConstraint(
++            "rate_per_thousand IS NULL OR rate_per_thousand >= 0",
++            name=op.f("ck_mortality_observation_rate_per_thousand"),
++        ),
++        sa.ForeignKeyConstraint(
++            ["dataset_version_id"],
++            ["dataset_version.id"],
++            name="fk_mortality_observation_dataset_version_id_dataset_version",
++            ondelete="CASCADE",
++        ),
++        sa.PrimaryKeyConstraint("id", name="pk_mortality_observation"),
++        sa.UniqueConstraint(
++            "dataset_version_id",
++            "observation_date",
++            "sex",
++            "ethnicity",
++            name="uq_mortality_observation_natural_key",
++        ),
++    )
++    op.create_index(
++        "ix_mortality_lookup",
++        "mortality_observation",
++        ["dataset_version_id", "sex", "ethnicity", "observation_date"],
++    )
++    op.create_table(
++        "data_quality_result",
++        sa.Column("id", sa.BigInteger(), autoincrement=True, nullable=False),
++        sa.Column("ingestion_run_id", sa.Uuid(), nullable=False),
++        sa.Column("rule_code", sa.String(length=100), nullable=False),
++        sa.Column("severity", sa.String(length=20), nullable=False),
++        sa.Column("status", sa.String(length=20), nullable=False),
++        sa.Column("affected_rows", sa.Integer(), nullable=False),
++        sa.Column("details", sa.JSON(), nullable=False),
++        sa.CheckConstraint(
++            "severity IN ('info', 'warning', 'error')",
++            name=op.f("ck_data_quality_result_severity"),
++        ),
++        sa.CheckConstraint(
++            "status IN ('passed', 'failed')",
++            name=op.f("ck_data_quality_result_status"),
++        ),
++        sa.ForeignKeyConstraint(
++            ["ingestion_run_id"],
++            ["ingestion_run.id"],
++            name="fk_data_quality_result_ingestion_run_id_ingestion_run",
++            ondelete="CASCADE",
++        ),
++        sa.PrimaryKeyConstraint("id", name="pk_data_quality_result"),
++        sa.UniqueConstraint(
++            "ingestion_run_id",
++            "rule_code",
++            name="uq_data_quality_result_run_rule",
++        ),
++    )
++    op.create_index(
++        "ix_data_quality_result_ingestion_run_id",
++        "data_quality_result",
++        ["ingestion_run_id"],
++    )
++
++
++def downgrade() -> None:
++    op.drop_index("ix_data_quality_result_ingestion_run_id", table_name="data_quality_result")
++    op.drop_table("data_quality_result")
++    op.drop_index("ix_mortality_lookup", table_name="mortality_observation")
++    op.drop_table("mortality_observation")
++    op.drop_index("ix_ingestion_run_dataset_version_id", table_name="ingestion_run")
++    op.drop_table("ingestion_run")
++    op.drop_table("feature_source_link")
++    op.drop_index("ix_dataset_version_source_id", table_name="dataset_version")
++    op.drop_table("dataset_version")
++    op.drop_table("dataset_source")
 diff --git a/backend/app/api/routes.py b/backend/app/api/routes.py
 index 379c708..e62abef 100644
 --- a/backend/app/api/routes.py
@@ -129,6 +462,932 @@ index 379c708..e62abef 100644
  
  
  @router.post("/savings", response_model=SavingsResponse)
+diff --git a/backend/app/database.py b/backend/app/database.py
+new file mode 100644
+index 0000000..83505f5
+--- /dev/null
++++ b/backend/app/database.py
+@@ -0,0 +1,65 @@
++import os
++from collections.abc import Mapping
++from dataclasses import dataclass
++
++from sqlalchemy import Engine, create_engine
++from sqlalchemy.engine import make_url
++from sqlalchemy.exc import ArgumentError
++from sqlalchemy.orm import Session, sessionmaker
++
++DATABASE_URL_ENV = "DATABASE_URL"
++SUPPORTED_DRIVERS = {"postgresql", "postgresql+psycopg"}
++
++
++class DatabaseConfigurationError(ValueError):
++    """Raised when the database connection setting is missing or unsafe."""
++
++
++@dataclass(frozen=True)
++class DatabaseResources:
++    engine: Engine
++    session_factory: sessionmaker[Session]
++
++
++def database_url_from_environment(
++    environment: Mapping[str, str] | None = None,
++) -> str:
++    values = os.environ if environment is None else environment
++    database_url = values.get(DATABASE_URL_ENV, "").strip()
++    if not database_url:
++        raise DatabaseConfigurationError("DATABASE_URL is required.")
++    return validate_database_url(database_url)
++
++
++def validate_database_url(database_url: str) -> str:
++    try:
++        parsed = make_url(database_url)
++    except (ArgumentError, ValueError) as error:
++        raise DatabaseConfigurationError("DATABASE_URL is invalid.") from error
++
++    if parsed.drivername not in SUPPORTED_DRIVERS:
++        raise DatabaseConfigurationError("DATABASE_URL must use PostgreSQL with psycopg.")
++    if not parsed.database:
++        raise DatabaseConfigurationError("DATABASE_URL must name a database.")
++    if not parsed.host:
++        raise DatabaseConfigurationError("DATABASE_URL must name a host.")
++    return database_url
++
++
++def create_database_resources(database_url: str) -> DatabaseResources:
++    validated_url = validate_database_url(database_url)
++    parsed_url = make_url(validated_url)
++    if parsed_url.drivername == "postgresql":
++        parsed_url = parsed_url.set(drivername="postgresql+psycopg")
++    engine = create_engine(
++        parsed_url,
++        pool_pre_ping=True,
++    )
++    return DatabaseResources(
++        engine=engine,
++        session_factory=sessionmaker(
++            bind=engine,
++            class_=Session,
++            expire_on_commit=False,
++        ),
++    )
+diff --git a/backend/app/db/__init__.py b/backend/app/db/__init__.py
+new file mode 100644
+index 0000000..31205c9
+--- /dev/null
++++ b/backend/app/db/__init__.py
+@@ -0,0 +1 @@
++"""Database models and repository implementations."""
+diff --git a/backend/app/db/models.py b/backend/app/db/models.py
+new file mode 100644
+index 0000000..ff5704c
+--- /dev/null
++++ b/backend/app/db/models.py
+@@ -0,0 +1,225 @@
++import uuid
++from datetime import date, datetime
++from decimal import Decimal
++from typing import Any
++
++from sqlalchemy import (
++    JSON,
++    BigInteger,
++    Boolean,
++    CheckConstraint,
++    Date,
++    DateTime,
++    ForeignKey,
++    Index,
++    Integer,
++    MetaData,
++    Numeric,
++    String,
++    Text,
++    UniqueConstraint,
++    Uuid,
++    func,
++)
++from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
++
++NAMING_CONVENTION = {
++    "ix": "ix_%(column_0_label)s",
++    "uq": "uq_%(table_name)s_%(column_0_name)s",
++    "ck": "ck_%(table_name)s_%(constraint_name)s",
++    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
++    "pk": "pk_%(table_name)s",
++}
++
++
++class Base(DeclarativeBase):
++    metadata = MetaData(naming_convention=NAMING_CONVENTION)
++
++
++class DatasetSource(Base):
++    __tablename__ = "dataset_source"
++    __table_args__ = (
++        CheckConstraint(
++            "approval_status IN ('approved', 'pending_mentor_approval', "
++            "'identified_not_snapshotted', 'rejected')",
++            name="approval_status",
++        ),
++    )
++
++    id: Mapped[str] = mapped_column(String(120), primary_key=True)
++    title: Mapped[str] = mapped_column(String(500))
++    publisher: Mapped[str] = mapped_column(String(255))
++    landing_page_url: Mapped[str | None] = mapped_column(Text)
++    download_url: Mapped[str | None] = mapped_column(Text)
++    licence: Mapped[str] = mapped_column(String(255))
++    approval_status: Mapped[str] = mapped_column(String(40))
++    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
++    updated_at: Mapped[datetime] = mapped_column(
++        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
++    )
++
++
++class DatasetVersion(Base):
++    __tablename__ = "dataset_version"
++    __table_args__ = (
++        CheckConstraint(
++            "status IN ('staged', 'active', 'rejected', 'superseded')",
++            name="status",
++        ),
++    )
++
++    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
++    source_id: Mapped[str] = mapped_column(
++        ForeignKey("dataset_source.id", ondelete="RESTRICT"), index=True
++    )
++    data_as_of: Mapped[str | None] = mapped_column(String(100))
++    retrieved_at: Mapped[date | None] = mapped_column(Date)
++    sha256: Mapped[str] = mapped_column(String(64), unique=True)
++    snapshot_path: Mapped[str] = mapped_column(Text)
++    status: Mapped[str] = mapped_column(String(20), default="staged")
++    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
++
++
++class IngestionRun(Base):
++    __tablename__ = "ingestion_run"
++    __table_args__ = (
++        CheckConstraint(
++            "status IN ('running', 'succeeded', 'failed')",
++            name="status",
++        ),
++        UniqueConstraint(
++            "dataset_version_id",
++            "pipeline_version",
++            name="uq_ingestion_run_version_pipeline",
++        ),
++    )
++
++    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
++    dataset_version_id: Mapped[int] = mapped_column(
++        ForeignKey("dataset_version.id", ondelete="RESTRICT"), index=True
++    )
++    pipeline_version: Mapped[str] = mapped_column(String(50))
++    status: Mapped[str] = mapped_column(String(20), default="running")
++    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
++    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
++    rows_read: Mapped[int] = mapped_column(Integer, default=0)
++    rows_loaded: Mapped[int] = mapped_column(Integer, default=0)
++    rows_rejected: Mapped[int] = mapped_column(Integer, default=0)
++    error_message: Mapped[str | None] = mapped_column(Text)
++
++
++class DataQualityResult(Base):
++    __tablename__ = "data_quality_result"
++    __table_args__ = (
++        CheckConstraint("severity IN ('info', 'warning', 'error')", name="severity"),
++        CheckConstraint("status IN ('passed', 'failed')", name="status"),
++        UniqueConstraint(
++            "ingestion_run_id",
++            "rule_code",
++            name="uq_data_quality_result_run_rule",
++        ),
++    )
++
++    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
++    ingestion_run_id: Mapped[uuid.UUID] = mapped_column(
++        ForeignKey("ingestion_run.id", ondelete="CASCADE"), index=True
++    )
++    rule_code: Mapped[str] = mapped_column(String(100))
++    severity: Mapped[str] = mapped_column(String(20))
++    status: Mapped[str] = mapped_column(String(20))
++    affected_rows: Mapped[int] = mapped_column(Integer, default=0)
++    details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
++
++
++class MortalityObservation(Base):
++    __tablename__ = "mortality_observation"
++    __table_args__ = (
++        UniqueConstraint(
++            "dataset_version_id",
++            "observation_date",
++            "sex",
++            "ethnicity",
++            name="uq_mortality_observation_natural_key",
++        ),
++        CheckConstraint("sex IN ('both', 'female', 'male')", name="sex"),
++        CheckConstraint("death_count IS NULL OR death_count >= 0", name="death_count"),
++        CheckConstraint(
++            "rate_per_thousand IS NULL OR rate_per_thousand >= 0",
++            name="rate_per_thousand",
++        ),
++        Index(
++            "ix_mortality_lookup",
++            "dataset_version_id",
++            "sex",
++            "ethnicity",
++            "observation_date",
++        ),
++    )
++
++    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
++    dataset_version_id: Mapped[int] = mapped_column(
++        ForeignKey("dataset_version.id", ondelete="CASCADE")
++    )
++    observation_date: Mapped[date] = mapped_column(Date)
++    sex: Mapped[str] = mapped_column(String(10))
++    ethnicity: Mapped[str] = mapped_column(String(50))
++    death_count: Mapped[Decimal | None] = mapped_column(Numeric(18, 3))
++    rate_per_thousand: Mapped[Decimal | None] = mapped_column(Numeric(12, 4))
++
++
++class FeatureSourceLink(Base):
++    __tablename__ = "feature_source_link"
++
++    source_id: Mapped[str] = mapped_column(
++        ForeignKey("dataset_source.id", ondelete="CASCADE"), primary_key=True
++    )
++    feature_id: Mapped[str] = mapped_column(String(120), primary_key=True)
++    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
++
++
++class EvidenceRule(Base):
++    __tablename__ = "evidence_rule"
++    __table_args__ = (
++        CheckConstraint(
++            "operator IN ('eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'between')",
++            name="operator",
++        ),
++    )
++
++    id: Mapped[str] = mapped_column(String(120), primary_key=True)
++    lifestyle_area: Mapped[str] = mapped_column(String(80), index=True)
++    input_field: Mapped[str] = mapped_column(String(120))
++    operator: Mapped[str] = mapped_column(String(20))
++    comparison_value: Mapped[Any] = mapped_column(JSON)
++    title: Mapped[str] = mapped_column(String(255))
++    explanation: Mapped[str] = mapped_column(Text)
++    associated_conditions: Mapped[list[str]] = mapped_column(JSON, default=list)
++    source_id: Mapped[str] = mapped_column(
++        ForeignKey("dataset_source.id", ondelete="RESTRICT"), index=True
++    )
++    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
++    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
++    updated_at: Mapped[datetime] = mapped_column(
++        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
++    )
++
++
++class Recommendation(Base):
++    __tablename__ = "recommendation"
++    __table_args__ = (UniqueConstraint("rule_id", name="uq_recommendation_rule_id"),)
++
++    id: Mapped[str] = mapped_column(String(120), primary_key=True)
++    rule_id: Mapped[str] = mapped_column(
++        ForeignKey("evidence_rule.id", ondelete="RESTRICT"), index=True
++    )
++    title: Mapped[str] = mapped_column(String(255))
++    explanation: Mapped[str] = mapped_column(Text)
++    steps: Mapped[list[str]] = mapped_column(JSON, default=list)
++    source_id: Mapped[str] = mapped_column(
++        ForeignKey("dataset_source.id", ondelete="RESTRICT"), index=True
++    )
++    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
++    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
++    updated_at: Mapped[datetime] = mapped_column(
++        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
++    )
+diff --git a/backend/app/db/repositories.py b/backend/app/db/repositories.py
+new file mode 100644
+index 0000000..3d0d9d2
+--- /dev/null
++++ b/backend/app/db/repositories.py
+@@ -0,0 +1,87 @@
++import csv
++from dataclasses import dataclass
++from datetime import date
++from decimal import Decimal
++from typing import Protocol
++
++from sqlalchemy import select
++from sqlalchemy.exc import SQLAlchemyError
++from sqlalchemy.orm import Session, sessionmaker
++
++from app.db.models import DatasetVersion, MortalityObservation
++from app.services.source_registry import SourceRegistry
++
++
++@dataclass(frozen=True)
++class MortalityRecord:
++    observation_date: date
++    rate_per_thousand: Decimal
++
++
++class MortalityRepository(Protocol):
++    def latest_overall_rate(self, source_id: str, dataset_sex: str) -> MortalityRecord | None:
++        """Return the latest active all-population rate for a dataset sex."""
++
++
++class PostgresMortalityRepository:
++    def __init__(self, session_factory: sessionmaker[Session]) -> None:
++        self.session_factory = session_factory
++
++    def latest_overall_rate(self, source_id: str, dataset_sex: str) -> MortalityRecord | None:
++        statement = (
++            select(
++                MortalityObservation.observation_date,
++                MortalityObservation.rate_per_thousand,
++            )
++            .join(
++                DatasetVersion,
++                DatasetVersion.id == MortalityObservation.dataset_version_id,
++            )
++            .where(
++                DatasetVersion.source_id == source_id,
++                DatasetVersion.status == "active",
++                MortalityObservation.sex == dataset_sex,
++                MortalityObservation.ethnicity == "overall",
++                MortalityObservation.rate_per_thousand.is_not(None),
++            )
++            .order_by(MortalityObservation.observation_date.desc())
++            .limit(1)
++        )
++        try:
++            with self.session_factory() as session:
++                row = session.execute(statement).one_or_none()
++        except SQLAlchemyError:
++            return None
++        if row is None:
++            return None
++        return MortalityRecord(
++            observation_date=row.observation_date,
++            rate_per_thousand=row.rate_per_thousand,
++        )
++
++
++class SnapshotMortalityRepository:
++    """Local/test compatibility adapter while production uses PostgreSQL."""
++
++    def __init__(self, registry: SourceRegistry) -> None:
++        self.registry = registry
++
++    def latest_overall_rate(self, source_id: str, dataset_sex: str) -> MortalityRecord | None:
++        snapshot_path = self.registry.snapshot_for(source_id)
++        if snapshot_path is None:
++            return None
++        try:
++            with snapshot_path.open(newline="", encoding="utf-8") as source_file:
++                candidates = [
++                    MortalityRecord(
++                        observation_date=date.fromisoformat(row["date"]),
++                        rate_per_thousand=Decimal(row["rate"]),
++                    )
++                    for row in csv.DictReader(source_file)
++                    if row.get("sex") == dataset_sex
++                    and row.get("ethnicity") == "overall"
++                    and row.get("rate")
++                ]
++        except (ArithmeticError, csv.Error, KeyError, OSError, TypeError, UnicodeError, ValueError):
++            return None
++        return max(candidates, key=lambda item: item.observation_date) if candidates else None
+diff --git a/backend/app/ingestion/__init__.py b/backend/app/ingestion/__init__.py
+new file mode 100644
+index 0000000..90efe30
+--- /dev/null
++++ b/backend/app/ingestion/__init__.py
+@@ -0,0 +1 @@
++"""Controlled acquisition, validation, and loading for governed datasets."""
+diff --git a/backend/app/ingestion/acquisition.py b/backend/app/ingestion/acquisition.py
+new file mode 100644
+index 0000000..abaa770
+--- /dev/null
++++ b/backend/app/ingestion/acquisition.py
+@@ -0,0 +1,51 @@
++import hashlib
++import os
++from dataclasses import dataclass
++from pathlib import Path
++from urllib.parse import urlparse
++from urllib.request import Request, urlopen
++
++MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024
++
++
++@dataclass(frozen=True)
++class DownloadResult:
++    path: Path
++    sha256: str
++    size_bytes: int
++
++
++def download_official_snapshot(
++    download_url: str,
++    destination: Path,
++    *,
++    maximum_bytes: int = MAX_DOWNLOAD_BYTES,
++) -> DownloadResult:
++    parsed = urlparse(download_url)
++    if parsed.scheme != "https" or not parsed.hostname:
++        raise ValueError("Dataset downloads require an absolute HTTPS URL.")
++
++    destination.parent.mkdir(parents=True, exist_ok=True)
++    temporary_path = destination.with_name(f".{destination.name}.download")
++    digest = hashlib.sha256()
++    size_bytes = 0
++    request = Request(download_url, headers={"User-Agent": "MAHA-controlled-ingestion/1"})
++
++    try:
++        with urlopen(request, timeout=60) as response, temporary_path.open("wb") as output:
++            while chunk := response.read(64 * 1024):
++                size_bytes += len(chunk)
++                if size_bytes > maximum_bytes:
++                    raise ValueError("Dataset download exceeds the configured size limit.")
++                digest.update(chunk)
++                output.write(chunk)
++        os.replace(temporary_path, destination)
++    except Exception:
++        temporary_path.unlink(missing_ok=True)
++        raise
++
++    return DownloadResult(
++        path=destination,
++        sha256=digest.hexdigest(),
++        size_bytes=size_bytes,
++    )
+diff --git a/backend/app/ingestion/cli.py b/backend/app/ingestion/cli.py
+new file mode 100644
+index 0000000..c2aa157
+--- /dev/null
++++ b/backend/app/ingestion/cli.py
+@@ -0,0 +1,31 @@
++import argparse
++from pathlib import Path
++
++from app.database import create_database_resources, database_url_from_environment
++from app.ingestion.pipeline import ingest_registered_mortality_snapshot
++
++DEFAULT_MANIFEST = Path(__file__).resolve().parents[2] / "datasets" / "sources.json"
++
++
++def main() -> None:
++    parser = argparse.ArgumentParser(description="Load a governed mortality snapshot.")
++    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
++    arguments = parser.parse_args()
++
++    resources = create_database_resources(database_url_from_environment())
++    try:
++        outcome = ingest_registered_mortality_snapshot(
++            resources.session_factory,
++            arguments.manifest,
++        )
++        print(
++            "ingestion_run_id="
++            f"{outcome.ingestion_run_id} dataset_version_id={outcome.dataset_version_id} "
++            f"rows_loaded={outcome.rows_loaded} idempotent={outcome.idempotent}"
++        )
++    finally:
++        resources.engine.dispose()
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/backend/app/ingestion/mortality.py b/backend/app/ingestion/mortality.py
+new file mode 100644
+index 0000000..be24204
+--- /dev/null
++++ b/backend/app/ingestion/mortality.py
+@@ -0,0 +1,198 @@
++import csv
++import hashlib
++import math
++from collections.abc import Iterable
++from dataclasses import dataclass
++from datetime import date
++from decimal import Decimal, InvalidOperation
++from pathlib import Path
++
++EXPECTED_COLUMNS = ("date", "sex", "ethnicity", "abs", "rate")
++ALLOWED_SEX_VALUES = {"both", "female", "male"}
++
++
++@dataclass(frozen=True)
++class CleanMortalityRow:
++    observation_date: date
++    sex: str
++    ethnicity: str
++    death_count: Decimal | None
++    rate_per_thousand: Decimal | None
++
++
++@dataclass(frozen=True)
++class QualityResult:
++    rule_code: str
++    severity: str
++    status: str
++    affected_rows: int
++    details: dict[str, object]
++
++
++@dataclass(frozen=True)
++class MortalityValidationReport:
++    rows: tuple[CleanMortalityRow, ...]
++    quality_results: tuple[QualityResult, ...]
++    actual_sha256: str
++
++    @property
++    def blocking_failure(self) -> bool:
++        return any(
++            result.severity == "error" and result.status == "failed"
++            for result in self.quality_results
++        )
++
++
++def validate_mortality_snapshot(
++    snapshot_path: Path,
++    expected_sha256: str,
++) -> MortalityValidationReport:
++    actual_sha256 = hashlib.sha256(snapshot_path.read_bytes()).hexdigest()
++    quality_results = [
++        QualityResult(
++            rule_code="checksum_match",
++            severity="error",
++            status="passed" if actual_sha256 == expected_sha256 else "failed",
++            affected_rows=0 if actual_sha256 == expected_sha256 else 1,
++            details={
++                "expected_sha256": expected_sha256,
++                "actual_sha256": actual_sha256,
++            },
++        )
++    ]
++
++    try:
++        with snapshot_path.open(newline="", encoding="utf-8") as source_file:
++            reader = csv.DictReader(source_file)
++            actual_columns = tuple(reader.fieldnames or ())
++            schema_matches = actual_columns == EXPECTED_COLUMNS
++            quality_results.append(
++                QualityResult(
++                    rule_code="schema_match",
++                    severity="error",
++                    status="passed" if schema_matches else "failed",
++                    affected_rows=0 if schema_matches else 1,
++                    details={
++                        "expected_columns": list(EXPECTED_COLUMNS),
++                        "actual_columns": list(actual_columns),
++                    },
++                )
++            )
++            raw_rows = list(reader) if schema_matches else []
++    except (csv.Error, OSError, UnicodeError) as error:
++        quality_results.append(
++            QualityResult(
++                rule_code="file_readable",
++                severity="error",
++                status="failed",
++                affected_rows=1,
++                details={"error_type": type(error).__name__},
++            )
++        )
++        return MortalityValidationReport(
++            rows=(),
++            quality_results=tuple(quality_results),
++            actual_sha256=actual_sha256,
++        )
++
++    if not raw_rows and not _rule_passed(quality_results, "schema_match"):
++        return MortalityValidationReport(
++            rows=(),
++            quality_results=tuple(quality_results),
++            actual_sha256=actual_sha256,
++        )
++
++    clean_rows, invalid_rows = _clean_rows(raw_rows)
++    duplicates = _duplicate_key_count(clean_rows)
++    missing_measures = sum(
++        row.death_count is None or row.rate_per_thousand is None for row in clean_rows
++    )
++    quality_results.extend(
++        [
++            QualityResult(
++                rule_code="row_values_valid",
++                severity="error",
++                status="passed" if invalid_rows == 0 else "failed",
++                affected_rows=invalid_rows,
++                details={},
++            ),
++            QualityResult(
++                rule_code="natural_key_unique",
++                severity="error",
++                status="passed" if duplicates == 0 else "failed",
++                affected_rows=duplicates,
++                details={"key": ["date", "sex", "ethnicity"]},
++            ),
++            QualityResult(
++                rule_code="missing_measures",
++                severity="warning",
++                status="passed",
++                affected_rows=missing_measures,
++                details={"treatment": "preserved_as_null"},
++            ),
++            QualityResult(
++                rule_code="row_count",
++                severity="info",
++                status="passed",
++                affected_rows=0,
++                details={"rows_read": len(raw_rows), "rows_valid": len(clean_rows)},
++            ),
++        ]
++    )
++    return MortalityValidationReport(
++        rows=tuple(clean_rows),
++        quality_results=tuple(quality_results),
++        actual_sha256=actual_sha256,
++    )
++
++
++def _clean_rows(
++    raw_rows: Iterable[dict[str, str | None]],
++) -> tuple[list[CleanMortalityRow], int]:
++    clean_rows: list[CleanMortalityRow] = []
++    invalid_rows = 0
++    for raw_row in raw_rows:
++        try:
++            sex = (raw_row["sex"] or "").strip()
++            ethnicity = (raw_row["ethnicity"] or "").strip()
++            if sex not in ALLOWED_SEX_VALUES or not ethnicity:
++                raise ValueError("Invalid dimensions")
++            clean_rows.append(
++                CleanMortalityRow(
++                    observation_date=date.fromisoformat((raw_row["date"] or "").strip()),
++                    sex=sex,
++                    ethnicity=ethnicity,
++                    death_count=_optional_non_negative_decimal(raw_row["abs"]),
++                    rate_per_thousand=_optional_non_negative_decimal(raw_row["rate"]),
++                )
++            )
++        except (InvalidOperation, KeyError, TypeError, ValueError):
++            invalid_rows += 1
++    return clean_rows, invalid_rows
++
++
++def _optional_non_negative_decimal(value: str | None) -> Decimal | None:
++    normalized = (value or "").strip()
++    if not normalized:
++        return None
++    decimal_value = Decimal(normalized)
++    if not decimal_value.is_finite() or decimal_value < 0:
++        raise ValueError("Numeric measures must be finite and non-negative")
++    if not math.isfinite(float(decimal_value)):
++        raise ValueError("Numeric measures must be finite")
++    return decimal_value
++
++
++def _duplicate_key_count(rows: Iterable[CleanMortalityRow]) -> int:
++    seen: set[tuple[date, str, str]] = set()
++    duplicates = 0
++    for row in rows:
++        key = (row.observation_date, row.sex, row.ethnicity)
++        if key in seen:
++            duplicates += 1
++        seen.add(key)
++    return duplicates
++
++
++def _rule_passed(results: Iterable[QualityResult], rule_code: str) -> bool:
++    return any(result.rule_code == rule_code and result.status == "passed" for result in results)
+diff --git a/backend/app/ingestion/pipeline.py b/backend/app/ingestion/pipeline.py
+new file mode 100644
+index 0000000..ca54250
+--- /dev/null
++++ b/backend/app/ingestion/pipeline.py
+@@ -0,0 +1,213 @@
++import json
++import uuid
++from dataclasses import dataclass
++from datetime import UTC, date, datetime
++from pathlib import Path
++
++from pydantic import TypeAdapter
++from sqlalchemy import select, update
++from sqlalchemy.orm import Session, sessionmaker
++
++from app.db.models import (
++    DataQualityResult,
++    DatasetSource,
++    DatasetVersion,
++    FeatureSourceLink,
++    IngestionRun,
++    MortalityObservation,
++)
++from app.ingestion.mortality import MortalityValidationReport, validate_mortality_snapshot
++from app.models.source import ApprovalStatus, SourceManifestEntry
++
++PIPELINE_VERSION = "opendosm-mortality-v1"
++MORTALITY_SOURCE_ID = "opendosm-death-sex-ethnic-2024"
++
++
++class IngestionRejectedError(ValueError):
++    """Raised after a rejected ingestion and its quality evidence are recorded."""
++
++
++@dataclass(frozen=True)
++class IngestionOutcome:
++    ingestion_run_id: uuid.UUID
++    dataset_version_id: int
++    rows_loaded: int
++    idempotent: bool
++
++
++def ingest_registered_mortality_snapshot(
++    session_factory: sessionmaker[Session],
++    manifest_path: Path,
++    *,
++    source_id: str = MORTALITY_SOURCE_ID,
++) -> IngestionOutcome:
++    source = _load_source(manifest_path, source_id)
++    if source.approval_status != ApprovalStatus.APPROVED:
++        raise IngestionRejectedError("The source is not approved for ingestion.")
++    if source.snapshot_path is None or source.sha256 is None:
++        raise IngestionRejectedError("The approved source has no registered snapshot.")
++
++    snapshot_path = (manifest_path.resolve().parent / source.snapshot_path).resolve()
++    try:
++        snapshot_path.relative_to(manifest_path.resolve().parent)
++    except ValueError as error:
++        raise IngestionRejectedError("The snapshot path escapes the dataset directory.") from error
++
++    report = validate_mortality_snapshot(snapshot_path, source.sha256)
++    with session_factory.begin() as session:
++        _upsert_source(session, source)
++        dataset_version = session.scalar(
++            select(DatasetVersion).where(DatasetVersion.sha256 == report.actual_sha256)
++        )
++        if dataset_version is None:
++            dataset_version = DatasetVersion(
++                source_id=source.id,
++                data_as_of=source.data_as_of,
++                retrieved_at=_optional_date(source.retrieved_at),
++                sha256=report.actual_sha256,
++                snapshot_path=source.snapshot_path,
++                status="staged",
++            )
++            session.add(dataset_version)
++            session.flush()
++
++        existing_run = session.scalar(
++            select(IngestionRun).where(
++                IngestionRun.dataset_version_id == dataset_version.id,
++                IngestionRun.pipeline_version == PIPELINE_VERSION,
++            )
++        )
++        if existing_run is not None:
++            if existing_run.status != "succeeded":
++                raise IngestionRejectedError(
++                    f"A recorded ingestion for this version is {existing_run.status}."
++                )
++            return IngestionOutcome(
++                ingestion_run_id=existing_run.id,
++                dataset_version_id=dataset_version.id,
++                rows_loaded=existing_run.rows_loaded,
++                idempotent=True,
++            )
++
++        ingestion_run = IngestionRun(
++            dataset_version_id=dataset_version.id,
++            pipeline_version=PIPELINE_VERSION,
++            status="running",
++            rows_read=_rows_read(report),
++            rows_loaded=0,
++            rows_rejected=0,
++        )
++        session.add(ingestion_run)
++        session.flush()
++        _record_quality_results(session, ingestion_run.id, report)
++
++        if report.blocking_failure:
++            ingestion_run.status = "failed"
++            ingestion_run.completed_at = datetime.now(UTC)
++            ingestion_run.rows_rejected = _rows_read(report)
++            ingestion_run.error_message = "Blocking data-quality rules failed."
++            dataset_version.status = "rejected"
++            rejected_run_id = ingestion_run.id
++            rejected_version_id = dataset_version.id
++        else:
++            session.add_all(
++                [
++                    MortalityObservation(
++                        dataset_version_id=dataset_version.id,
++                        observation_date=row.observation_date,
++                        sex=row.sex,
++                        ethnicity=row.ethnicity,
++                        death_count=row.death_count,
++                        rate_per_thousand=row.rate_per_thousand,
++                    )
++                    for row in report.rows
++                ]
++            )
++            session.execute(
++                update(DatasetVersion)
++                .where(
++                    DatasetVersion.source_id == source.id,
++                    DatasetVersion.id != dataset_version.id,
++                    DatasetVersion.status == "active",
++                )
++                .values(status="superseded")
++            )
++            dataset_version.status = "active"
++            ingestion_run.status = "succeeded"
++            ingestion_run.completed_at = datetime.now(UTC)
++            ingestion_run.rows_loaded = len(report.rows)
++            for feature_id in source.enabled_features:
++                session.merge(
++                    FeatureSourceLink(
++                        source_id=source.id,
++                        feature_id=feature_id,
++                        enabled=True,
++                    )
++                )
++            return IngestionOutcome(
++                ingestion_run_id=ingestion_run.id,
++                dataset_version_id=dataset_version.id,
++                rows_loaded=len(report.rows),
++                idempotent=False,
++            )
++
++    raise IngestionRejectedError(
++        f"Ingestion {rejected_run_id} rejected dataset version {rejected_version_id}."
++    )
++
++
++def _load_source(manifest_path: Path, source_id: str) -> SourceManifestEntry:
++    raw_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
++    sources = TypeAdapter(list[SourceManifestEntry]).validate_python(raw_manifest)
++    source = next((entry for entry in sources if entry.id == source_id), None)
++    if source is None:
++        raise IngestionRejectedError(f"Unknown source: {source_id}")
++    return source
++
++
++def _upsert_source(session: Session, source: SourceManifestEntry) -> None:
++    session.merge(
++        DatasetSource(
++            id=source.id,
++            title=source.title,
++            publisher=source.publisher,
++            landing_page_url=str(source.landing_page_url) if source.landing_page_url else None,
++            download_url=str(source.download_url) if source.download_url else None,
++            licence=source.licence,
++            approval_status=source.approval_status.value,
++        )
++    )
++
++
++def _record_quality_results(
++    session: Session,
++    ingestion_run_id: uuid.UUID,
++    report: MortalityValidationReport,
++) -> None:
++    session.add_all(
++        [
++            DataQualityResult(
++                ingestion_run_id=ingestion_run_id,
++                rule_code=result.rule_code,
++                severity=result.severity,
++                status=result.status,
++                affected_rows=result.affected_rows,
++                details=result.details,
++            )
++            for result in report.quality_results
++        ]
++    )
++
++
++def _rows_read(report: MortalityValidationReport) -> int:
++    row_count = next(
++        (result for result in report.quality_results if result.rule_code == "row_count"),
++        None,
++    )
++    if row_count is None:
++        return 0
++    return int(row_count.details["rows_read"])
++
++
++def _optional_date(value: str | None) -> date | None:
++    return date.fromisoformat(value) if value else None
 diff --git a/backend/app/main.py b/backend/app/main.py
 index e66326b..e51a380 100644
 --- a/backend/app/main.py
@@ -301,6 +1560,327 @@ index 40cbf99..da37769 100644
      "starlette==1.3.1",
      "uvicorn[standard]==0.35.0",
  ]
+diff --git a/backend/tests/test_acquisition.py b/backend/tests/test_acquisition.py
+new file mode 100644
+index 0000000..a04c4df
+--- /dev/null
++++ b/backend/tests/test_acquisition.py
+@@ -0,0 +1,51 @@
++import hashlib
++from io import BytesIO
++
++import pytest
++
++from app.ingestion import acquisition
++
++
++def test_download_requires_an_absolute_https_url(tmp_path) -> None:
++    with pytest.raises(ValueError, match="HTTPS"):
++        acquisition.download_official_snapshot(
++            "http://data.example.test/snapshot.csv",
++            tmp_path / "snapshot.csv",
++        )
++
++
++def test_download_streams_to_an_atomic_snapshot_and_returns_checksum(
++    tmp_path,
++    monkeypatch,
++) -> None:
++    content = b"date,sex,ethnicity,abs,rate\n2024-01-01,female,overall,1,2\n"
++    monkeypatch.setattr(acquisition, "urlopen", lambda *_args, **_kwargs: BytesIO(content))
++    destination = tmp_path / "raw" / "snapshot.csv"
++
++    result = acquisition.download_official_snapshot(
++        "https://data.example.test/snapshot.csv",
++        destination,
++    )
++
++    assert destination.read_bytes() == content
++    assert result.sha256 == hashlib.sha256(content).hexdigest()
++    assert result.size_bytes == len(content)
++    assert not destination.with_name(".snapshot.csv.download").exists()
++
++
++def test_oversized_download_is_rejected_without_partial_snapshot(
++    tmp_path,
++    monkeypatch,
++) -> None:
++    monkeypatch.setattr(acquisition, "urlopen", lambda *_args, **_kwargs: BytesIO(b"12345"))
++    destination = tmp_path / "snapshot.csv"
++
++    with pytest.raises(ValueError, match="size limit"):
++        acquisition.download_official_snapshot(
++            "https://data.example.test/snapshot.csv",
++            destination,
++            maximum_bytes=4,
++        )
++
++    assert not destination.exists()
++    assert not destination.with_name(".snapshot.csv.download").exists()
+diff --git a/backend/tests/test_database.py b/backend/tests/test_database.py
+new file mode 100644
+index 0000000..b4f9263
+--- /dev/null
++++ b/backend/tests/test_database.py
+@@ -0,0 +1,53 @@
++import pytest
++from sqlalchemy.engine import Engine
++
++from app.database import (
++    DatabaseConfigurationError,
++    create_database_resources,
++    database_url_from_environment,
++    validate_database_url,
++)
++
++VALID_URL = "postgresql+psycopg://app:secret@db.example.test:5432/health"
++
++
++def test_database_url_is_required() -> None:
++    with pytest.raises(DatabaseConfigurationError, match="required"):
++        database_url_from_environment({})
++
++
++@pytest.mark.parametrize(
++    "database_url",
++    [
++        "sqlite:///local.db",
++        "mysql://app:secret@db.example.test/health",
++        "postgresql+psycopg://app:secret@/health",
++        "postgresql+psycopg://app:secret@db.example.test",
++        "not a url",
++    ],
++)
++def test_database_url_rejects_non_postgresql_or_incomplete_values(
++    database_url: str,
++) -> None:
++    with pytest.raises(DatabaseConfigurationError):
++        validate_database_url(database_url)
++
++
++def test_database_url_accepts_supported_postgresql_driver() -> None:
++    assert validate_database_url(VALID_URL) == VALID_URL
++
++
++def test_database_resources_are_created_without_opening_a_connection() -> None:
++    resources = create_database_resources(VALID_URL)
++
++    assert isinstance(resources.engine, Engine)
++    assert resources.engine.pool._pre_ping is True
++    assert resources.session_factory.kw["expire_on_commit"] is False
++    resources.engine.dispose()
++
++
++def test_plain_postgresql_url_uses_the_installed_psycopg_driver() -> None:
++    resources = create_database_resources("postgresql://app:secret@db.example.test:5432/health")
++
++    assert resources.engine.url.drivername == "postgresql+psycopg"
++    resources.engine.dispose()
+diff --git a/backend/tests/test_database_integration.py b/backend/tests/test_database_integration.py
+new file mode 100644
+index 0000000..13bcae5
+--- /dev/null
++++ b/backend/tests/test_database_integration.py
+@@ -0,0 +1,36 @@
++import os
++
++import pytest
++from fastapi.testclient import TestClient
++
++from app.main import create_app
++
++DATABASE_TEST_URL = os.environ.get("DATABASE_TEST_URL")
++pytestmark = pytest.mark.skipif(
++    not DATABASE_TEST_URL,
++    reason="DATABASE_TEST_URL is required for PostgreSQL integration tests.",
++)
++
++
++def test_assessment_reads_the_ingested_postgresql_observation() -> None:
++    client = TestClient(create_app(database_url=DATABASE_TEST_URL))
++    response = client.post(
++        "/api/assessment",
++        json={
++            "age": 48,
++            "dataset_sex": "female",
++            "lifestyle_answers": {
++                "tobacco_use": "never",
++                "alcohol_days_per_week": 0,
++                "physical_activity_days_per_week": 3,
++                "fruit_vegetable_servings_per_day": 2.5,
++                "sugary_drink_days_per_week": 0,
++            },
++        },
++    )
++
++    assert response.status_code == 200
++    context = response.json()["population_context"]
++    assert context["status"] == "available"
++    assert context["value"] == 5.3
++    assert context["data_as_of"] == "2024-01-01"
+diff --git a/backend/tests/test_database_models.py b/backend/tests/test_database_models.py
+new file mode 100644
+index 0000000..80eae6c
+--- /dev/null
++++ b/backend/tests/test_database_models.py
+@@ -0,0 +1,75 @@
++from sqlalchemy import CheckConstraint, UniqueConstraint
++
++from app.db.models import Base
++
++EXPECTED_TABLES = {
++    "dataset_source",
++    "dataset_version",
++    "ingestion_run",
++    "data_quality_result",
++    "mortality_observation",
++    "feature_source_link",
++    "evidence_rule",
++    "recommendation",
++}
++
++
++def test_database_metadata_contains_the_governed_tables() -> None:
++    assert set(Base.metadata.tables) == EXPECTED_TABLES
++
++
++def test_mortality_observation_has_natural_key_and_domain_checks() -> None:
++    table = Base.metadata.tables["mortality_observation"]
++    unique_constraints = {
++        constraint.name
++        for constraint in table.constraints
++        if isinstance(constraint, UniqueConstraint)
++    }
++    check_constraints = {
++        constraint.name
++        for constraint in table.constraints
++        if isinstance(constraint, CheckConstraint)
++    }
++
++    assert "uq_mortality_observation_natural_key" in unique_constraints
++    assert {
++        "ck_mortality_observation_sex",
++        "ck_mortality_observation_death_count",
++        "ck_mortality_observation_rate_per_thousand",
++    } <= check_constraints
++
++
++def test_ingestion_run_is_idempotent_per_dataset_and_pipeline_version() -> None:
++    table = Base.metadata.tables["ingestion_run"]
++    constraints = {
++        constraint.name
++        for constraint in table.constraints
++        if isinstance(constraint, UniqueConstraint)
++    }
++
++    assert "uq_ingestion_run_version_pipeline" in constraints
++
++
++def test_evidence_rule_has_a_governed_operator_and_source() -> None:
++    table = Base.metadata.tables["evidence_rule"]
++    check_constraints = {
++        constraint.name
++        for constraint in table.constraints
++        if isinstance(constraint, CheckConstraint)
++    }
++
++    assert "ck_evidence_rule_operator" in check_constraints
++    assert table.c.source_id.foreign_keys
++
++
++def test_recommendation_maps_one_to_one_to_an_evidence_rule() -> None:
++    table = Base.metadata.tables["recommendation"]
++    constraints = {
++        constraint.name
++        for constraint in table.constraints
++        if isinstance(constraint, UniqueConstraint)
++    }
++
++    assert "uq_recommendation_rule_id" in constraints
++    assert table.c.rule_id.foreign_keys
++    assert table.c.source_id.foreign_keys
+diff --git a/backend/tests/test_mortality_ingestion.py b/backend/tests/test_mortality_ingestion.py
+new file mode 100644
+index 0000000..7af4c65
+--- /dev/null
++++ b/backend/tests/test_mortality_ingestion.py
+@@ -0,0 +1,76 @@
++import hashlib
++from pathlib import Path
++
++from app.ingestion.mortality import validate_mortality_snapshot
++
++PROJECT_SNAPSHOT = (
++    Path(__file__).resolve().parents[1] / "datasets" / "raw" / "death_sex_ethnic_2024.csv"
++)
++PROJECT_SHA256 = "3e797f3257057678a59f1dc1cce0dcec4d0f4579030a88aee019b3b9b8e90dde"
++
++
++def test_project_snapshot_cleans_to_expected_profile() -> None:
++    report = validate_mortality_snapshot(PROJECT_SNAPSHOT, PROJECT_SHA256)
++
++    assert report.blocking_failure is False
++    assert len(report.rows) == 525
++    assert (
++        sum(row.death_count is None and row.rate_per_thousand is None for row in report.rows) == 12
++    )
++    assert min(row.observation_date for row in report.rows).year == 2000
++    assert max(row.observation_date for row in report.rows).year == 2024
++    quality = {result.rule_code: result for result in report.quality_results}
++    assert quality["natural_key_unique"].affected_rows == 0
++    assert quality["missing_measures"].affected_rows == 12
++
++
++def test_checksum_mismatch_is_a_blocking_failure(tmp_path: Path) -> None:
++    snapshot = tmp_path / "mortality.csv"
++    snapshot.write_text(
++        "date,sex,ethnicity,abs,rate\n2024-01-01,female,overall,85126,5.3\n",
++        encoding="utf-8",
++    )
++
++    report = validate_mortality_snapshot(snapshot, "0" * 64)
++
++    assert report.blocking_failure is True
++    checksum = next(
++        result for result in report.quality_results if result.rule_code == "checksum_match"
++    )
++    assert checksum.status == "failed"
++
++
++def test_invalid_rows_and_duplicates_are_blocking(tmp_path: Path) -> None:
++    snapshot = tmp_path / "mortality.csv"
++    contents = (
++        "date,sex,ethnicity,abs,rate\n"
++        "2024-01-01,female,overall,85126,5.3\n"
++        "2024-01-01,female,overall,85126,5.3\n"
++        "2024-01-01,unknown,overall,-1,NaN\n"
++    )
++    snapshot.write_text(contents, encoding="utf-8")
++
++    report = validate_mortality_snapshot(
++        snapshot,
++        hashlib.sha256(contents.encode()).hexdigest(),
++    )
++
++    assert report.blocking_failure is True
++    quality = {result.rule_code: result for result in report.quality_results}
++    assert quality["row_values_valid"].affected_rows == 1
++    assert quality["natural_key_unique"].affected_rows == 1
++
++
++def test_missing_official_measures_are_preserved_as_null(tmp_path: Path) -> None:
++    snapshot = tmp_path / "mortality.csv"
++    contents = "date,sex,ethnicity,abs,rate\n2024-01-01,both,other_citizen,,\n"
++    snapshot.write_text(contents, encoding="utf-8")
++
++    report = validate_mortality_snapshot(
++        snapshot,
++        hashlib.sha256(contents.encode()).hexdigest(),
++    )
++
++    assert report.blocking_failure is False
++    assert report.rows[0].death_count is None
++    assert report.rows[0].rate_per_thousand is None
 diff --git a/backend/uv.lock b/backend/uv.lock
 index c096cfb..8e6cc8e 100644
 --- a/backend/uv.lock
@@ -506,6 +2086,517 @@ index c096cfb..8e6cc8e 100644
  [[package]]
  name = "urllib3"
  version = "2.7.0"
+diff --git a/docs/DATA_MANAGEMENT_PLAN.md b/docs/DATA_MANAGEMENT_PLAN.md
+new file mode 100644
+index 0000000..a8498db
+--- /dev/null
++++ b/docs/DATA_MANAGEMENT_PLAN.md
+@@ -0,0 +1,147 @@
++# Data Management Plan
++
++Status: current
++
++Date: 2026-08-09
++
++Owner: project data-management role
++
++## 1. Project and data purpose
++
++Middle-Age Health Action is a data-driven educational application for Malaysian adults aged 40–60. Public population datasets support clearly limited context. The application does not provide diagnosis or personal risk estimates.
++
++The managed data scope is official public-source data and its provenance. Raw assessment answers and financial inputs are processed in memory and are not retained. One user-selected goal remains browser-local and is outside the project database.
++
++## 2. Data inventory
++
++| Data asset | Provider | Format | Classification | Retention |
++| --- | --- | --- | --- | --- |
++| Annual deaths by sex and ethnicity | Department of Statistics Malaysia/OpenDOSM | CSV | Public/open data | Raw versions retained for reproducibility |
++| WHO tobacco-use indicator candidate | World Health Organization | CSV candidate | Public/open data; disabled until governed ingestion | Retain only after approval and acquisition |
++| WHO alcohol-consumption indicator candidate | World Health Organization | CSV candidate | Public/open data; disabled until governed ingestion | Retain only after approval and acquisition |
++| Source and licence metadata | Project-maintained from official catalogues | JSON/PostgreSQL | Public operational metadata | Retain with every dataset version |
++| Ingestion and quality metadata | Project-generated | PostgreSQL | Internal operational metadata | Retain for the project lifecycle |
++
++The authoritative inventory and activation state are maintained in `backend/datasets/sources.json` until the database-backed registry migration is complete. Raw artifacts are stored under `backend/datasets/raw/`.
++
++## 3. Acquisition
++
++- Acquire data only from an official API or direct file-download URL.
++- Do not scrape HTML pages.
++- Confirm an explicit reusable licence before activation.
++- Record source, publisher, landing page, direct URL, licence, retrieval date, data date, filename, and SHA-256.
++- Use a controlled developer command; application requests never download source data.
++- Preserve the exact downloaded artifact as an immutable raw snapshot.
++
++## 4. File organisation and naming
++
++```text
++backend/datasets/
++  raw/          immutable source artifacts
++  sources.json  governed source inventory
++backend/app/ingestion/
++  acquisition, validation, transformation, and loading code
++alembic/
++  version-controlled database migrations
++docs/verification/
++  dated verification evidence
++```
++
++Snapshot filenames use a stable source name plus data version or year. A newer artifact creates a new file; it does not silently replace an older governed version.
++
++## 5. Cleaning and transformation
++
++For the OpenDOSM mortality dataset:
++
++1. require the exact columns `date`, `sex`, `ethnicity`, `abs`, and `rate`;
++2. trim surrounding whitespace and normalise empty numeric strings to `NULL`;
++3. parse dates as ISO calendar dates;
++4. restrict sex to `both`, `female`, or `male`;
++5. preserve official ethnicity codes without relabelling;
++6. parse death counts and rates as non-negative decimals;
++7. reject duplicate `(date, sex, ethnicity)` keys; and
++8. retain missing official measures as `NULL`, never zero.
++
++Transformations must be deterministic and tested. Raw snapshots are never edited by a cleaning process.
++
++## 6. Data quality
++
++Blocking rules:
++
++- registered checksum matches the raw artifact;
++- expected schema is present with no unknown required-field substitution;
++- natural keys are unique;
++- dates and numeric values parse successfully;
++- enum values are approved;
++- populated numeric values are finite and non-negative; and
++- the load completes transactionally.
++
++Non-blocking completeness results report official missing measures by year and category. The current OpenDOSM snapshot has 525 rows, no duplicate natural keys, and 12 rows with officially absent count and rate values in the 2023–2024 `other_citizen` and `other_noncitizen` categories.
++
++Every run records rule code, pass/fail status, severity, affected-row count, and aggregate details. A blocking failure prevents dataset-version activation.
++
++## 7. Database and metadata
++
++PostgreSQL stores governed sources, dataset versions, ingestion runs, quality results, feature
++links, evidence rules, recommendations, and cleaned observations. Evidence-rule and recommendation
++rows contain approved public guidance only, never user answers. The physical design is controlled
++by `docs/database-design.md` and Alembic migrations.
++
++The database uses immutable dataset versions and foreign keys for lineage. Application queries select only approved active versions. Runtime absence or database failure produces a structured unavailable result rather than a fabricated value.
++
++## 8. Versioning and provenance
++
++- Source code, manifests, migrations, and small eligible raw snapshots are version controlled in Git.
++- Each artifact is identified by SHA-256.
++- Each database observation links to its dataset version.
++- Each dataset version links to one or more ingestion runs and quality results.
++- Refreshes create new versions and dated verification records.
++- Schema changes use forward Alembic migrations and reviewed downgrade behaviour.
++
++## 9. Security, privacy, and access
++
++The database contains no personal or special-category user data. Assessment and financial request bodies remain in memory and out of logs and persistence.
++
++- Credentials are secrets, never committed.
++- Hosted connections require TLS.
++- Runtime and ingestion permissions follow least privilege.
++- Production writes are restricted to migrations and controlled ingestion.
++- Database logs and application logs exclude credentials and request bodies.
++- Backups inherit the same access restrictions as the primary database.
++
++## 10. Storage, backup, and recovery
++
++- Git retains governed code, manifests, migrations, and eligible snapshots.
++- The PostgreSQL provider must supply automated backups or point-in-time recovery for production.
++- Before a destructive migration, create or confirm a restorable backup.
++- Recovery verification consists of restoring to a non-production database, applying migrations, comparing active-version row counts and checksums, and exercising API tests.
++- Provider, backup frequency, retention period, and recovery objectives remain `TBD` until the hosting service is selected.
++
++## 11. Retention and disposal
++
++Public raw snapshots, provenance, migrations, and quality records are retained for the project lifecycle to preserve reproducibility. Failed temporary downloads may be removed after their failure metadata is recorded. Production credentials are revoked when environments or team access changes.
++
++No user-data deletion workflow is required because user inputs are not stored on the server. Browser-local goals are controlled by the user through browser storage.
++
++## 12. Sharing, licensing, and ethics
++
++- Preserve publisher attribution and licence information adjacent to supported outputs.
++- Do not enable a source outside its approved feature.
++- Do not infer individual health risk from population observations.
++- Do not redistribute an artifact when its licence does not permit project distribution.
++- Candidate sources remain disabled until licensing, snapshot, schema, and quality gates pass.
++
++## 13. Roles and responsibilities
++
++| Role | Responsibility |
++| --- | --- |
++| Data manager | Source review, acquisition, metadata, cleaning rules, quality review, ingestion approval, and DMP maintenance |
++| Backend developer | Models, migrations, repositories, transaction handling, API compatibility, and tests |
++| Deployment owner | Secret configuration, database provisioning, backup policy, monitoring, and recovery access |
++| Product/mentor reviewer | Licence acceptance, evidence scope, and user-visible claim approval |
++
++## 14. Review and change control
++
++Review this plan when a source, schema, provider, retention rule, privacy boundary, or deployment model changes. A dataset refresh follows `backend/datasets/README.md` and produces dated evidence under `docs/verification/`.
++
++Unresolved provider-specific decisions remain `TBD`; they must be resolved before production deployment, not silently assumed in code.
+diff --git a/docs/database-design.md b/docs/database-design.md
+new file mode 100644
+index 0000000..f504ea6
+--- /dev/null
++++ b/docs/database-design.md
+@@ -0,0 +1,196 @@
++# Database Design
++
++Status: approved implementation design
++
++Date: 2026-08-09
++
++## Purpose
++
++PostgreSQL is the required governed store for the project's public datasets. It records source provenance, immutable dataset versions, ingestion runs, quality results, feature activation, and cleaned mortality observations. It does not store assessment answers, financial inputs, accounts, or browser goals.
++
++The existing FastAPI response contracts remain stable while persistence moves behind repository interfaces.
++
++## Data flow
++
++```mermaid
++flowchart LR
++    Official["Official direct download"] --> Raw["Immutable raw snapshot"]
++    Raw --> Stage["Typed staging validation"]
++    Stage --> Quality["Quality rules"]
++    Quality -->|pass| Load["Transactional PostgreSQL load"]
++    Quality -->|fail| Reject["Rejected ingestion run"]
++    Load --> Activate["Approved dataset version"]
++    Activate --> API["FastAPI repository"]
++    API --> UI["React application"]
++```
++
++## Physical ERD
++
++```mermaid
++erDiagram
++    DATASET_SOURCE ||--o{ DATASET_VERSION : publishes
++    DATASET_VERSION ||--o{ INGESTION_RUN : ingested_by
++    INGESTION_RUN ||--o{ DATA_QUALITY_RESULT : checks
++    DATASET_VERSION ||--o{ MORTALITY_OBSERVATION : contains
++    DATASET_SOURCE ||--o{ FEATURE_SOURCE_LINK : enables
++    DATASET_SOURCE ||--o{ EVIDENCE_RULE : supports
++    DATASET_SOURCE ||--o{ RECOMMENDATION : supports
++    EVIDENCE_RULE ||--|| RECOMMENDATION : maps_to
++
++    DATASET_SOURCE {
++      varchar id PK
++      varchar title
++      varchar publisher
++      text landing_page_url
++      text download_url
++      varchar licence
++      varchar approval_status
++      timestamptz created_at
++      timestamptz updated_at
++    }
++    DATASET_VERSION {
++      bigint id PK
++      varchar source_id FK
++      varchar data_as_of
++      date retrieved_at
++      char sha256 UK
++      text snapshot_path
++      varchar status
++      timestamptz created_at
++    }
++    INGESTION_RUN {
++      uuid id PK
++      bigint dataset_version_id FK
++      varchar pipeline_version
++      varchar status
++      timestamptz started_at
++      timestamptz completed_at
++      integer rows_read
++      integer rows_loaded
++      integer rows_rejected
++      text error_message
++    }
++    DATA_QUALITY_RESULT {
++      bigint id PK
++      uuid ingestion_run_id FK
++      varchar rule_code
++      varchar severity
++      varchar status
++      integer affected_rows
++      jsonb details
++    }
++    MORTALITY_OBSERVATION {
++      bigint id PK
++      bigint dataset_version_id FK
++      date observation_date
++      varchar sex
++      varchar ethnicity
++      numeric death_count
++      numeric rate_per_thousand
++    }
++    FEATURE_SOURCE_LINK {
++      varchar source_id PK,FK
++      varchar feature_id PK
++      boolean enabled
++    }
++    EVIDENCE_RULE {
++      varchar id PK
++      varchar lifestyle_area
++      varchar input_field
++      varchar operator
++      json comparison_value
++      varchar source_id FK
++      boolean enabled
++    }
++    RECOMMENDATION {
++      varchar id PK
++      varchar rule_id FK,UK
++      varchar title
++      text explanation
++      json steps
++      varchar source_id FK
++      boolean enabled
++    }
++```
++
++## Table contracts
++
++### `dataset_source`
++
++One row per official source. `approval_status` is constrained to `approved`, `pending_mentor_approval`, `identified_not_snapshotted`, or `rejected`. URLs and licence text remain auditable even when a source is disabled.
++
++### `dataset_version`
++
++One row per immutable downloaded artifact. `sha256` is unique. A version becomes `active` only after source approval, checksum verification, schema validation, and blocking quality rules pass. Replacing a snapshot creates a new version; it never overwrites the prior record.
++
++### `ingestion_run`
++
++One row per attempted load. The unique idempotency boundary is dataset version plus successful pipeline version. Loading occurs in one transaction. Failure records a safe operational message and does not activate partial data.
++
++### `data_quality_result`
++
++One row per executed quality rule. `details` contains aggregate diagnostics only and must not contain user data.
++
++### `mortality_observation`
++
++Cleaned OpenDOSM values. The natural key is:
++
++```text
++(dataset_version_id, observation_date, sex, ethnicity)
++```
++
++Constraints:
++
++- `sex IN ('both', 'female', 'male')`;
++- `death_count >= 0` when present;
++- `rate_per_thousand >= 0` when present;
++- count and rate may be `NULL` only when the official snapshot supplies no value; and
++- duplicate natural keys are rejected.
++
++Indexes support the current query on active version, sex, ethnicity, and descending observation date.
++
++### `feature_source_link`
++
++Maps approved sources to application feature identifiers. Feature availability still fails closed when no active, quality-passed dataset version exists.
++
++### `evidence_rule`
++
++Stores a governed, machine-readable trigger such as `tobacco_use eq current`, together with the
++lifestyle area, user-facing observation content, associated conditions, evidence source, and
++enablement state. Categorical and numeric comparisons use a constrained operator plus JSON
++comparison value. A row cannot cite an unknown dataset source.
++
++### `recommendation`
++
++Stores the action title, explanation, optional steps, evidence source, and enablement state. Each
++recommendation maps to exactly one evidence rule through a unique foreign key, matching the Kuan
++conceptual ERD. Runtime use remains fail-closed until governed rows are seeded and a repository is
++explicitly connected to the existing evidence service.
++
++## Repository boundary
++
++Application services depend on small repository interfaces rather than SQLAlchemy sessions. The initial repositories provide:
++
++- source listings and activation state;
++- governed evidence-rule and recommendation definitions;
++- the latest active dataset version for a feature; and
++- the latest overall mortality rate for a selected dataset sex.
++
++Tests may use a transaction-scoped database. Production uses PostgreSQL through `DATABASE_URL`. No SQLite-specific behaviour is accepted as the production contract.
++
++## Security and deployment
++
++- Database credentials are supplied only through environment variables.
++- The application role receives only the permissions required for runtime reads; migrations and ingestion use a separate writer role where the host permits it.
++- TLS is required for hosted PostgreSQL.
++- SQL is parameterised through SQLAlchemy.
++- Migrations are explicit and version controlled through Alembic.
++- Logs contain batch identifiers and counts, not credentials or user request bodies.
++- Vercel/serverless connections use a provider's pooled PostgreSQL endpoint.
++
++## Decisions deliberately excluded
++
++- No user, account, assessment, savings-input, or goal tables.
++- No runtime download from OpenDOSM or WHO.
++- No automatic activation of newly downloaded evidence.
++- No deletion of prior dataset versions during a normal refresh.
+diff --git a/docs/deployment/vercel-postgresql.md b/docs/deployment/vercel-postgresql.md
+new file mode 100644
+index 0000000..360d2a0
+--- /dev/null
++++ b/docs/deployment/vercel-postgresql.md
+@@ -0,0 +1,101 @@
++# Vercel and PostgreSQL Deployment Runbook
++
++Status: configuration-ready; provider credentials and production deployment remain environment-owned
++
++Date: 2026-08-09
++
++## Architecture
++
++The Vercel project uses `backend/` as its root. Vercel detects `app/app.py` as the FastAPI entry point. The Vercel build script compiles React into ignored `backend/frontend_dist/`; FastAPI then serves the static application and `/api/*` from the same deployment.
++
++Runtime mortality queries use PostgreSQL whenever `DATABASE_URL` is configured. Dataset acquisition never runs inside a web request or deployment function.
++
++## Required environment variables
++
++Configure `DATABASE_URL` separately for Development, Preview, and Production. Use a PostgreSQL URL with the psycopg driver:
++
++```text
++postgresql+psycopg://USER:PASSWORD@HOST:PORT/DATABASE?sslmode=require
++```
++
++Use the database provider's pooled endpoint for Vercel runtime functions. Never commit the value or paste it into `vercel.json`.
++
++Vercel applies environment-variable changes only to new deployments, so redeploy after adding or rotating `DATABASE_URL`.
++
++Official references:
++
++- https://vercel.com/docs/frameworks/backend/fastapi
++- https://vercel.com/docs/functions/runtimes/python
++- https://vercel.com/docs/environment-variables
++- https://vercel.com/docs/integrations
++
++## One-time environment setup
++
++1. Provision separate non-production and production PostgreSQL databases through an approved managed provider.
++2. Enable TLS, automated backups, and provider access controls.
++3. Add the pooled runtime URL as `DATABASE_URL` to the corresponding Vercel environment.
++4. Use a direct/admin connection only from a controlled operator environment for migrations and ingestion.
++5. Link the Vercel project locally when deployment verification is authorised.
++
++Example variable commands after project linking:
++
++```bash
++vercel env add DATABASE_URL preview
++vercel env add DATABASE_URL production
++vercel env add DATABASE_URL development
++```
++
++## Migrate and load
++
++Do not run schema migration or dataset ingestion automatically in every Vercel build. Preview builds can run concurrently, and data activation is a controlled operation.
++
++From a trusted operator environment, temporarily expose the target database URL as `DATABASE_URL`, then run:
++
++```bash
++cd backend
++uv sync --locked
++uv run alembic upgrade head
++uv run python -m app.ingestion.cli
++```
++
++Run the ingestion command a second time and confirm `idempotent=True`.
++
++Verify:
++
++```sql
++SELECT count(*) FROM mortality_observation;
++SELECT status, rows_loaded FROM ingestion_run ORDER BY started_at DESC LIMIT 1;
++SELECT rule_code, severity, status, affected_rows
++FROM data_quality_result
++ORDER BY id;
++```
++
++Expected initial governed load:
++
++- 525 mortality observations;
++- one successful ingestion run;
++- 12 rows with both official measures preserved as `NULL`;
++- female overall 2024 rate `5.3000`; and
++- male overall 2024 rate `6.4000`.
++
++## Deploy and verify
++
++The project root must be `backend`. Preview deployments use branch-specific Preview variables; Production uses Production variables.
++
++After deployment, verify:
++
++1. `/` returns the React application;
++2. `/api/health` returns HTTP 200;
++3. `/api/sources` returns the governed source inventory;
++4. `/api/assessment` returns the PostgreSQL-backed 2024 rate for female and male requests;
++5. `/api/savings` retains its current response contract;
++6. response security headers remain present; and
++7. Vercel runtime logs contain no database URL, request body, or credential.
++
++## Failure and rollback
++
++- Missing or unreachable PostgreSQL data returns a structured unavailable population result; it must not fabricate a value.
++- Roll application code back through Vercel deployment promotion only after confirming schema compatibility.
++- Use `alembic downgrade` only after reviewing the generated SQL and confirming a restorable backup.
++- A bad dataset load remains rejected and inactive; correct the source or pipeline and create a new governed dataset version.
++- Provider-specific backup frequency, retention, and recovery objectives must be completed in the Data Management Plan before Production launch.
+diff --git a/docs/verification/2026-08-09-postgresql-kuan-integration.md b/docs/verification/2026-08-09-postgresql-kuan-integration.md
+new file mode 100644
+index 0000000..5afddb0
+--- /dev/null
++++ b/docs/verification/2026-08-09-postgresql-kuan-integration.md
+@@ -0,0 +1,43 @@
++# PostgreSQL Integration Verification
++
++Date: 2026-08-09
++
++Branch baseline: `sola/dev` aligned to Kuan commit `85a25de`
++
++## Scope
++
++Integrated the governed PostgreSQL add-on without changing the five-screen journey, WHO tobacco
++observation and recommendation, population-trend endpoint, savings contract, or browser-only goal
++persistence. PostgreSQL stores public dataset lineage and cleaned observations only.
++
++## Real PostgreSQL verification
++
++An isolated PostgreSQL 17 container was used as a disposable non-production database.
++
++- Alembic upgraded successfully to `20260809_0001`.
++- The controlled OpenDOSM ingestion loaded 525 mortality observations.
++- A repeated ingestion returned `idempotent=True` and reused the same ingestion run.
++- The database-backed assessment integration test passed and returned the female 2024 rate `5.3`.
++- No assessment answer, financial input, account, or browser goal table exists.
++
++Follow-up migration `20260809_0002` added governed `evidence_rule` and `recommendation` tables to
++match Kuan's conceptual ERD while keeping all user/session entities out of PostgreSQL. The model
++constraint tests and generated PostgreSQL migration SQL passed.
++
++## Automated verification
++
++- Backend Ruff lint: passed.
++- Backend Ruff format check: passed.
++- Backend tests: 75 passed; the environment-gated PostgreSQL test was skipped in the ordinary run
++  and passed separately against PostgreSQL 17.
++- Frontend tests: 37 passed.
++- TypeScript check: passed.
++- Vite production build: passed.
++- Add-on patch dry run: `git apply --no-index --check` passed against an archive of commit
++  `85a25de`.
++
++## Deployment boundary
++
++No hosted database was provisioned and no production migration was run. Preview and Production
++still require an approved managed PostgreSQL provider, TLS-enabled `DATABASE_URL`, backup/retention
++decisions, migration, controlled ingestion, and live Preview verification.
 diff --git a/frontend/src/features/savings/GoalForm.test.tsx b/frontend/src/features/savings/GoalForm.test.tsx
 index 551fea4..c718849 100644
 --- a/frontend/src/features/savings/GoalForm.test.tsx

@@ -33,6 +33,9 @@ erDiagram
     INGESTION_RUN ||--o{ DATA_QUALITY_RESULT : checks
     DATASET_VERSION ||--o{ MORTALITY_OBSERVATION : contains
     DATASET_SOURCE ||--o{ FEATURE_SOURCE_LINK : enables
+    DATASET_SOURCE ||--o{ EVIDENCE_RULE : supports
+    DATASET_SOURCE ||--o{ RECOMMENDATION : supports
+    EVIDENCE_RULE ||--|| RECOMMENDATION : maps_to
 
     DATASET_SOURCE {
       varchar id PK
@@ -90,6 +93,24 @@ erDiagram
       varchar feature_id PK
       boolean enabled
     }
+    EVIDENCE_RULE {
+      varchar id PK
+      varchar lifestyle_area
+      varchar input_field
+      varchar operator
+      json comparison_value
+      varchar source_id FK
+      boolean enabled
+    }
+    RECOMMENDATION {
+      varchar id PK
+      varchar rule_id FK,UK
+      varchar title
+      text explanation
+      json steps
+      varchar source_id FK
+      boolean enabled
+    }
 ```
 
 ## Table contracts
@@ -132,11 +153,26 @@ Indexes support the current query on active version, sex, ethnicity, and descend
 
 Maps approved sources to application feature identifiers. Feature availability still fails closed when no active, quality-passed dataset version exists.
 
+### `evidence_rule`
+
+Stores a governed, machine-readable trigger such as `tobacco_use eq current`, together with the
+lifestyle area, user-facing observation content, associated conditions, evidence source, and
+enablement state. Categorical and numeric comparisons use a constrained operator plus JSON
+comparison value. A row cannot cite an unknown dataset source.
+
+### `recommendation`
+
+Stores the action title, explanation, optional steps, evidence source, and enablement state. Each
+recommendation maps to exactly one evidence rule through a unique foreign key, matching the Kuan
+conceptual ERD. Runtime use remains fail-closed until governed rows are seeded and a repository is
+explicitly connected to the existing evidence service.
+
 ## Repository boundary
 
 Application services depend on small repository interfaces rather than SQLAlchemy sessions. The initial repositories provide:
 
 - source listings and activation state;
+- governed evidence-rule and recommendation definitions;
 - the latest active dataset version for a feature; and
 - the latest overall mortality rate for a selected dataset sex.
 

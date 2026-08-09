@@ -175,3 +175,51 @@ class FeatureSourceLink(Base):
     )
     feature_id: Mapped[str] = mapped_column(String(120), primary_key=True)
     enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class EvidenceRule(Base):
+    __tablename__ = "evidence_rule"
+    __table_args__ = (
+        CheckConstraint(
+            "operator IN ('eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'between')",
+            name="operator",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(120), primary_key=True)
+    lifestyle_area: Mapped[str] = mapped_column(String(80), index=True)
+    input_field: Mapped[str] = mapped_column(String(120))
+    operator: Mapped[str] = mapped_column(String(20))
+    comparison_value: Mapped[Any] = mapped_column(JSON)
+    title: Mapped[str] = mapped_column(String(255))
+    explanation: Mapped[str] = mapped_column(Text)
+    associated_conditions: Mapped[list[str]] = mapped_column(JSON, default=list)
+    source_id: Mapped[str] = mapped_column(
+        ForeignKey("dataset_source.id", ondelete="RESTRICT"), index=True
+    )
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class Recommendation(Base):
+    __tablename__ = "recommendation"
+    __table_args__ = (UniqueConstraint("rule_id", name="uq_recommendation_rule_id"),)
+
+    id: Mapped[str] = mapped_column(String(120), primary_key=True)
+    rule_id: Mapped[str] = mapped_column(
+        ForeignKey("evidence_rule.id", ondelete="RESTRICT"), index=True
+    )
+    title: Mapped[str] = mapped_column(String(255))
+    explanation: Mapped[str] = mapped_column(Text)
+    steps: Mapped[list[str]] = mapped_column(JSON, default=list)
+    source_id: Mapped[str] = mapped_column(
+        ForeignKey("dataset_source.id", ondelete="RESTRICT"), index=True
+    )
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

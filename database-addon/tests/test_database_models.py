@@ -9,6 +9,8 @@ EXPECTED_TABLES = {
     "data_quality_result",
     "mortality_observation",
     "feature_source_link",
+    "evidence_rule",
+    "recommendation",
 }
 
 
@@ -46,3 +48,28 @@ def test_ingestion_run_is_idempotent_per_dataset_and_pipeline_version() -> None:
     }
 
     assert "uq_ingestion_run_version_pipeline" in constraints
+
+
+def test_evidence_rule_has_a_governed_operator_and_source() -> None:
+    table = Base.metadata.tables["evidence_rule"]
+    check_constraints = {
+        constraint.name
+        for constraint in table.constraints
+        if isinstance(constraint, CheckConstraint)
+    }
+
+    assert "ck_evidence_rule_operator" in check_constraints
+    assert table.c.source_id.foreign_keys
+
+
+def test_recommendation_maps_one_to_one_to_an_evidence_rule() -> None:
+    table = Base.metadata.tables["recommendation"]
+    constraints = {
+        constraint.name
+        for constraint in table.constraints
+        if isinstance(constraint, UniqueConstraint)
+    }
+
+    assert "uq_recommendation_rule_id" in constraints
+    assert table.c.rule_id.foreign_keys
+    assert table.c.source_id.foreign_keys

@@ -82,7 +82,10 @@ Every run records rule code, pass/fail status, severity, affected-row count, and
 
 ## 7. Database and metadata
 
-PostgreSQL stores governed sources, dataset versions, ingestion runs, quality results, feature links, and cleaned observations. The physical design is controlled by `docs/database-design.md` and Alembic migrations.
+PostgreSQL stores governed sources, dataset versions, ingestion runs, quality results, feature
+links, evidence rules, recommendations, and cleaned observations. Evidence-rule and recommendation
+rows contain approved public guidance only, never user answers. The physical design is controlled
+by `docs/database-design.md` and Alembic migrations.
 
 The database uses immutable dataset versions and foreign keys for lineage. Application queries select only approved active versions. Runtime absence or database failure produces a structured unavailable result rather than a fabricated value.
 

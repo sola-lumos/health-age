@@ -45,7 +45,7 @@ flowchart LR
 - Evidence storage: versioned local CSV, Parquet, JSON, PDF, or XLSX snapshots obtained through official APIs or direct downloads.
 
 PostgreSQL is limited to public dataset provenance, versions, quality results, ingestion runs,
-feature links, and cleaned observations. It never stores assessment answers, financial inputs, or
+feature links, governed evidence rules and recommendations, and cleaned observations. It never stores assessment answers, financial inputs, or
 browser goals. Cloudflare, accounts, analytics, and runtime third-party data calls are not part of
 the current architecture.
 
